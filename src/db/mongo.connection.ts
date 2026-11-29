@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { MONGO_URI } from "../config/config";
 import chalk from "chalk";
 
-export const DBConnection =()=>{
+export const DBConnection =async()=>{
     return mongoose.connect(MONGO_URI).then(()=>{
         console.log(chalk.green("DB connected successfully"));
         

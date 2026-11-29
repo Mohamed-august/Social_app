@@ -21,6 +21,16 @@ export const signupSchema={
 export type signupData=z.infer<typeof signupSchema.body>
 
 
+
+export const loginSchema={
+    body: z.strictObject({
+    identifier:z.string(),
+    password:z.string()
+})
+}
+
+export type loginData=z.infer<typeof loginSchema.body>
+
 export const resetPasswordSchema={
     body:z.strictObject({
         email:z.email(),
@@ -35,11 +45,10 @@ export const resetPasswordSchema={
 
 export type resetPasswordData=z.infer<typeof resetPasswordSchema.body>
 
-export const loginSchema={
-    body: z.strictObject({
-    password:z.string(),
-    identifier:z.string()
-})
+export const facebookLoginSchema={
+    body:z.strictObject({
+        accessToken:z.string().min(1)
+    })
 }
 
-export type loginData=z.infer<typeof loginSchema.body>
+export type facebookLoginData=z.infer<typeof facebookLoginSchema.body>

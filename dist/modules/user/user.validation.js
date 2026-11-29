@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.loginSchema = exports.resetPasswordSchema = exports.signupSchema = void 0;
+exports.facebookLoginSchema = exports.resetPasswordSchema = exports.loginSchema = exports.signupSchema = void 0;
 const zod_1 = require("zod");
 const user_types_1 = require("./user.types");
 exports.signupSchema = {
@@ -19,6 +19,12 @@ exports.signupSchema = {
         path: ["password", "confirmPassword"]
     })
 };
+exports.loginSchema = {
+    body: zod_1.z.strictObject({
+        identifier: zod_1.z.string(),
+        password: zod_1.z.string()
+    })
+};
 exports.resetPasswordSchema = {
     body: zod_1.z.strictObject({
         email: zod_1.z.email(),
@@ -30,10 +36,9 @@ exports.resetPasswordSchema = {
         path: ["password", "confirmPassword"]
     })
 };
-exports.loginSchema = {
+exports.facebookLoginSchema = {
     body: zod_1.z.strictObject({
-        password: zod_1.z.string(),
-        identifier: zod_1.z.string()
+        accessToken: zod_1.z.string().min(1)
     })
 };
 //# sourceMappingURL=user.validation.js.map

@@ -12,3 +12,8 @@ export const ACCESS_TOKEN_SECRET=process.env.ACCESS_TOKEN_SECRET as string
 
 export const REFRESH_TOKEN_SECRET=process.env.REFRESH_TOKEN_SECRET as string
 
+export const CLIENT_ID = process.env.CLIENT_ID as string
+
+export const FACEBOOK_APP_ID = process.env.FACEBOOK_APP_ID || ""
+
+export const FACEBOOK_APP_SECRET = process.env.FACEBOOK_APP_SECRET || ""

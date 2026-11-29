@@ -7,7 +7,8 @@ export enum GenderEnum {
 
 export enum ProviderEnum {
     system,
-    google
+    google,
+    facebook
 }
 
 export enum RoleEnum
@@ -16,23 +17,30 @@ export enum RoleEnum
     admin
 }
 
+export interface IOtp {
+    code: string;
+    expireIn: Date;
+}
+
 export interface IUser {
     firstname:string,
-    lastname:String,
+    lastname:string,
     email:string,
-    password?:string,
-    phone:string|undefined,
+    password?:string|undefined,
+    confirmPassword?:string|undefined,
+    phone?:string|undefined,
     age?:number|undefined,
-    profileImage?:string,
-    gender:GenderEnum,
+    profileImage?:string|undefined,
+    gender?:GenderEnum|undefined,
     provider:ProviderEnum,
-    role?:RoleEnum,
+    role?:RoleEnum|undefined,
     bio?:string|undefined,
-    userName?:string,
-    confirmedAt:Date,
-    blockedAt:Date,
-    fullname:string
-    //otp:otpSchema
+    userName?:string|undefined,
+    confirmedAt?:Date|undefined,
+    blockedAt?:Date|undefined,
+    fullname:string,
+    deletedAt?:Date|undefined,
+    otp?:IOtp|undefined
 }
 
 export type HUser =HydratedDocument<IUser>

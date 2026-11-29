@@ -4,6 +4,18 @@ export declare const routes: {
     signup: string;
     login: string;
     profile: string;
+    me: string;
+    refreshToken: string;
+    googleSignup: string;
+    facebookLogin: string;
+    confirmEmail: string;
+    forgetPass: string;
+    resetPassword: string;
+    uploadFile: string;
+    profileImage: string;
+    resendConfirmEmailOtp: string;
+    logoutFromAllDevices: string;
+    logoutFromOneDevice: string;
 };
 export default router;
 //# sourceMappingURL=user.controller.d.ts.map

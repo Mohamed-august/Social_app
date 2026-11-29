@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.auth = exports.decodeToken = exports.TokenEnum = void 0;
+exports.authorization = exports.auth = exports.decodeToken = exports.TokenEnum = void 0;
 const config_1 = require("../config/config");
 const user_model_1 = require("../db/models/user.model");
 const error_handle_1 = require("../utils/error.handle");
@@ -50,6 +50,16 @@ const auth = async (req, res, next) => {
     const { jti, user } = await (0, exports.decodeToken)({ authorization, tokenType: TokenEnum.access });
     req.user = user;
     req.jti = jti;
+    next();
 };
 exports.auth = auth;
+const authorization = (...roles) => {
+    return (req, res, next) => {
+        if (!req.user || req.user.role === undefined || !roles.includes(req.user.role)) {
+            throw new error_handle_1.UnAuthorizedException();
+        }
+        next();
+    };
+};
+exports.authorization = authorization;
 //# sourceMappingURL=auth.middleware.js.map

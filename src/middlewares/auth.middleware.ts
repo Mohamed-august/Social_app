@@ -6,7 +6,8 @@ import jwt from "jsonwebtoken"
 import { redisClient } from "../db/redis.connection"
 import { userSessionJwtIdKey } from "../utils/redis.services"
 import { NextFunction, Request, Response } from "express"
-import { HUser } from "../modules/user/user.types"
+import { HUser, RoleEnum } from "../modules/user/user.types"
+
 export enum TokenEnum
 {
     access,
@@ -69,5 +70,15 @@ export const auth = async (req:Request,res:Response,next:NextFunction)=>
 
     req.user=user
     req.jti=jti
+    next()
+}
+
+export const authorization = (...roles: RoleEnum[]) => {
+    return (req: Request, res: Response, next: NextFunction) => {
+        if (!req.user || req.user.role === undefined || !roles.includes(req.user.role)) {
+            throw new UnAuthorizedException()
+        }
+        next()
+    }
 }
 

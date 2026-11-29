@@ -1,6 +1,20 @@
 import { model, Schema, type HydratedDocument } from "mongoose";
-import { GenderEnum, ProviderEnum, RoleEnum, type IUser } from "../../modules/user/user.types";
+import { GenderEnum, ProviderEnum, RoleEnum, type IUser, type IOtp } from "../../modules/user/user.types";
 import { decryption, encryption } from "../../utils/security/encryption";
+import { createHash } from "../../utils/security/hash";
+
+const otpSchema = new Schema<IOtp>({
+    code: {
+        type: String,
+        required: true
+    },
+    expireIn: {
+        type: Date,
+        default: () => new Date(Date.now() + 15 * 60 * 1000)
+    }
+}, {
+    _id: false
+})
 
 const userSchema = new Schema<IUser>({
 
@@ -72,8 +86,10 @@ const userSchema = new Schema<IUser>({
     blockedAt:{
         type:Date,
     },
-    //otp: otpSchema
-
+    otp: otpSchema,
+    deletedAt:{
+        type:Date
+    }
 },
 {
     timestamps:true,
@@ -116,6 +132,34 @@ const userSchema = new Schema<IUser>({
         }
     }
 })
+//Very Important
+userSchema.pre(["save","updateOne","deleteOne"],{document:true,query:false},async function (this) {
+    if (this.isNew || this.isModified("password")) {
+    
+    // console.log(this.isModified())
+    // console.log(this.isDirectModified());
+
+        if(this.password && !this.password.startsWith("$2"))
+    {
+        this.password=await createHash(this.password)
+    }
+    }
+})
+
+userSchema.pre(["findOne","find","findOneAndUpdate","findOneAndDelete"],async function(this)
+{    
+    let query=this.getQuery()
+    console.log(query);
+    query = {...query,
+        deletedAt: {
+        $exists : false
+    }}
+    this.setQuery(query)
+    console.log(this.getQuery())
+})
 
 
+userSchema.pre("aggregate",async function(this){
+    console.log(this);
+})
 export const userModel = model("User",userSchema)

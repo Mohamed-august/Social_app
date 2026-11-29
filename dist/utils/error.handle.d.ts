@@ -2,7 +2,7 @@ export interface IError extends Error {
     statusCode: number;
 }
 export declare class AppError extends Error {
-    private statusCode;
+    statusCode: number;
     constructor(msg: string, statusCode?: number);
 }
 export declare class NotFoundException extends AppError {

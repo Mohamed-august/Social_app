@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.userServices = void 0;
+exports.logoutFromAllDevices = exports.logout = exports.checkOtp = exports.resetPassword = exports.forgetPassSendOtp = exports.resendConfirmEmailOtp = exports.confirmEmail = exports.facebookLogin = exports.googleLogin = exports.refreshToken = exports.loginService = exports.signupService = exports.userServices = void 0;
 const createOtp_1 = require("../../utils/email/createOtp");
 const user_model_1 = require("../../db/models/user.model");
 const sendEmail_1 = require("../../utils/email/sendEmail");
@@ -16,10 +16,44 @@ const user_repo_1 = require("../../db/repo/user.repo");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const user_types_1 = require("./user.types");
 const config_1 = require("../../config/config");
+const google_auth_library_1 = require("google-auth-library");
+const auth_middleware_1 = require("../../middlewares/auth.middleware");
+const googleClient = new google_auth_library_1.OAuth2Client();
+const calcBlockSecs = (count) => {
+    const Block_Mins_Array = [5, 15, 60, 300, 1440];
+    const index = Math.min(count, Block_Mins_Array.length);
+    return (Block_Mins_Array[index - 1] ?? 5) * 60;
+};
 class UserService {
-    name = "ahmed";
     userRepo = new user_repo_1.UserRepo();
-    constructor() {
+    async issueAuthTokens(user) {
+        const jwtid = (0, createOtp_1.random)();
+        const accessToken = jsonwebtoken_1.default.sign({
+            _id: user._id,
+            email: user.email
+        }, config_1.ACCESS_TOKEN_SECRET, {
+            expiresIn: "30M",
+            jwtid
+        });
+        const refreshToken = jsonwebtoken_1.default.sign({
+            _id: user._id,
+            email: user.email
+        }, config_1.REFRESH_TOKEN_SECRET, {
+            expiresIn: "7d",
+            jwtid
+        });
+        await redis_connection_1.redisClient.set((0, redis_services_1.userSessionJwtIdKey)(user._id, jwtid), jwtid, {
+            expiration: {
+                type: "EX",
+                value: 7 * 24 * 60 * 60
+            }
+        });
+        return {
+            data: {
+                accessToken,
+                refreshToken
+            }
+        };
     }
     async signupService(data) {
         const isExist = await this.userRepo.findOne({
@@ -29,13 +63,7 @@ class UserService {
             ]
         });
         if (isExist) {
-            // errorRes({msg:`${isEmailExist?"email":"username"}  already exists`,
-            //     statusCode:400})
-            // throw new AppError (`${isExist.email==data.email?"email":"username"}  already exists`,
-            //     400
-            // )
-            // throw new NotFoundException()
-            throw new error_handle_1.BadrequestException();
+            throw new error_handle_1.BadrequestException("email or username already exists");
         }
         const otp = (0, createOtp_1.random)(6);
         await (0, sendEmail_1.sendEmail)({
@@ -46,12 +74,12 @@ class UserService {
         const user = await user_model_1.userModel.create({
             fullname: data.fullname,
             email: data.email,
-            password: await (0, hash_1.createHash)(data.password),
+            password: data.password,
             gender: data.gender,
             phone: data.phone,
             bio: data.bio,
             age: data.age,
-            userName: data.userName
+            userName: data.userName,
         });
         const rediskey = (0, redis_services_1.confirmEmailKey)(user._id);
         await redis_connection_1.redisClient.set(rediskey, await (0, hash_1.createHash)(otp), {
@@ -72,44 +100,326 @@ class UserService {
         };
     }
     async loginService({ identifier, password }) {
-        const user = await this.userRepo.findOne({ $or: [
+        const user = await this.userRepo.findOne({
+            $or: [
                 { email: identifier },
                 { userName: identifier }
-            ] });
+            ]
+        });
         if (!user) {
             throw new error_handle_1.BadrequestException("invalid credentials");
         }
-        if (user.provider > user_types_1.ProviderEnum.system || !user.password) {
+        if ((user.provider !== undefined && user.provider > user_types_1.ProviderEnum.system) || !user.password) {
             throw new error_handle_1.BadrequestException("use your provider");
         }
         const isMatch = await (0, hash_1.compareHash)(password, user.password);
         if (!isMatch) {
-            throw new error_handle_1.BadrequestException("use your provider");
+            throw new error_handle_1.BadrequestException("invalid credentials");
         }
-        const jwtid = (0, createOtp_1.random)();
-        const accessToken = jsonwebtoken_1.default.sign({
-            _id: user._id,
-            email: user.email
-        }, config_1.ACCESS_TOKEN_SECRET, { expiresIn: "30M",
-            jwtid
+        return this.issueAuthTokens(user);
+    }
+    async refreshToken({ authorization }) {
+        const { user, jti } = await (0, auth_middleware_1.decodeToken)({ authorization, tokenType: auth_middleware_1.TokenEnum.refresh });
+        const accessToken = jsonwebtoken_1.default.sign({ _id: user._id, email: user.email }, config_1.ACCESS_TOKEN_SECRET, { expiresIn: "30M", jwtid: jti });
+        return { data: { accessToken } };
+    }
+    async googleLogin(token) {
+        if (!token) {
+            throw new error_handle_1.BadrequestException("idToken is required");
+        }
+        const ticket = await googleClient.verifyIdToken({
+            idToken: token,
+            audience: config_1.CLIENT_ID
         });
-        const refreshToken = jsonwebtoken_1.default.sign({
-            _id: user._id,
-            email: user.email
-        }, config_1.REFRESH_TOKEN_SECRET, { expiresIn: "7d",
-            jwtid
-        });
-        await redis_connection_1.redisClient.set((0, redis_services_1.userSessionJwtIdKey)(user._id, jwtid), jwtid, {
-            expiration: {
-                type: "EX",
-                value: 7 * 24 * 60 * 60
+        const userData = ticket.getPayload();
+        console.log({ userData });
+        if (!userData || !userData.email) {
+            throw new error_handle_1.BadrequestException("Invalid Google token");
+        }
+        const { email, name, picture } = userData;
+        let user = await user_model_1.userModel.findOne({ email });
+        if (user) {
+            if (user.provider !== user_types_1.ProviderEnum.google) {
+                throw new error_handle_1.BadrequestException("use your provider");
+            }
+        }
+        else {
+            const nameParts = (name || email.split("@")[0] || "User").split(" ");
+            const firstname = nameParts[0] || "User";
+            const lastname = nameParts.slice(1).join(" ") || "User";
+            user = await user_model_1.userModel.create({
+                email,
+                firstname,
+                lastname,
+                fullname: `${firstname} ${lastname}`,
+                profileImage: picture || undefined,
+                provider: user_types_1.ProviderEnum.google,
+                confirmedAt: new Date(),
+                gender: user_types_1.GenderEnum.male
+            });
+        }
+        return this.issueAuthTokens(user);
+    }
+    async facebookLogin(accessToken) {
+        if (!accessToken) {
+            throw new error_handle_1.BadrequestException("accessToken is required");
+        }
+        if (config_1.FACEBOOK_APP_ID && config_1.FACEBOOK_APP_SECRET) {
+            const appToken = `${config_1.FACEBOOK_APP_ID}|${config_1.FACEBOOK_APP_SECRET}`;
+            const debugRes = await fetch(`https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(appToken)}`);
+            const debugBody = (await debugRes.json().catch(() => null));
+            if (!debugRes.ok || !debugBody?.data?.is_valid || debugBody.data.app_id !== config_1.FACEBOOK_APP_ID) {
+                throw new error_handle_1.BadrequestException("Invalid Facebook token");
+            }
+        }
+        const profileRes = await fetch(`https://graph.facebook.com/me?fields=id,name,first_name,last_name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`);
+        const profile = (await profileRes.json().catch(() => null));
+        if (!profileRes.ok || !profile?.id || !profile.email) {
+            throw new error_handle_1.BadrequestException("Invalid Facebook token or email permission not granted");
+        }
+        let user = await user_model_1.userModel.findOne({ email: profile.email });
+        if (user) {
+            if (user.provider !== user_types_1.ProviderEnum.facebook) {
+                throw new error_handle_1.BadrequestException("use your provider");
+            }
+        }
+        else {
+            const nameParts = (profile.name || profile.email.split("@")[0] || "User").split(" ");
+            const firstname = profile.first_name || nameParts[0] || "User";
+            const lastname = profile.last_name || nameParts.slice(1).join(" ") || "User";
+            user = await user_model_1.userModel.create({
+                email: profile.email,
+                firstname,
+                lastname,
+                profileImage: profile.picture?.data?.url,
+                provider: user_types_1.ProviderEnum.facebook,
+                confirmedAt: new Date(),
+            });
+        }
+        return this.issueAuthTokens(user);
+    }
+    async confirmEmail(email, otp) {
+        if (!email || !otp) {
+            throw new error_handle_1.BadrequestException("email and otp are required");
+        }
+        const user = await user_model_1.userModel.findOne({
+            email,
+            confirmedAt: {
+                $exists: false
             }
         });
-        return { data: {
-                accessToken,
-                refreshToken
-            } };
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found or already confirmed");
+        }
+        const isBlocked = await redis_connection_1.redisClient.get((0, redis_services_1.attemptsBlockKey)(user._id));
+        if (isBlocked) {
+            const blockedTTL = await redis_connection_1.redisClient.ttl((0, redis_services_1.attemptsBlockKey)(user._id));
+            throw new error_handle_1.BadrequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
+        }
+        const hashedOtp = await redis_connection_1.redisClient.get((0, redis_services_1.confirmEmailKey)(user._id));
+        if (!hashedOtp) {
+            throw new error_handle_1.BadrequestException("invalid or expired otp");
+        }
+        const isOtpCorrect = await (0, hash_1.compareHash)(otp, hashedOtp);
+        if (!isOtpCorrect) {
+            const attempts = await redis_connection_1.redisClient.incr((0, redis_services_1.attemptsKey)(user._id));
+            if (attempts >= 5) {
+                const blockCount = await redis_connection_1.redisClient.incr((0, redis_services_1.attemptsBlockCountKey)(user._id));
+                const blockSecs = calcBlockSecs(blockCount);
+                await redis_connection_1.redisClient.set((0, redis_services_1.attemptsKey)(user._id), 0);
+                await redis_connection_1.redisClient.set((0, redis_services_1.attemptsBlockKey)(user._id), 0, {
+                    expiration: {
+                        type: "EX",
+                        value: blockSecs
+                    }
+                });
+                await redis_connection_1.redisClient.del((0, redis_services_1.attemptsKey)(user._id));
+                throw new error_handle_1.BadrequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
+            }
+            throw new error_handle_1.BadrequestException("invalid otp");
+        }
+        user.confirmedAt = new Date();
+        await user.save();
+        const userkeys = await redis_connection_1.redisClient.keys(`${(0, redis_services_1.userPrefixKey)(user._id)}*`);
+        if (userkeys.length) {
+            await redis_connection_1.redisClient.del(userkeys);
+        }
+        return {
+            data: {}
+        };
+    }
+    async resendConfirmEmailOtp(email) {
+        if (!email) {
+            throw new error_handle_1.BadrequestException("email is required");
+        }
+        const user = await user_model_1.userModel.findOne({
+            email,
+            confirmedAt: {
+                $exists: false
+            }
+        });
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found or already confirmed");
+        }
+        const userId = user._id;
+        const isBlocked = await redis_connection_1.redisClient.get((0, redis_services_1.attemptsBlockKey)(userId));
+        if (isBlocked) {
+            const blockedTTL = await redis_connection_1.redisClient.ttl((0, redis_services_1.attemptsBlockKey)(userId));
+            throw new error_handle_1.BadrequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
+        }
+        const cannotResend = await redis_connection_1.redisClient.get((0, redis_services_1.resendOtpKey)(userId));
+        if (cannotResend) {
+            const resendTTL = await redis_connection_1.redisClient.ttl((0, redis_services_1.resendOtpKey)(userId));
+            throw new error_handle_1.BadrequestException(`wait ${resendTTL > 0 ? resendTTL : 60} seconds before requesting a new otp`);
+        }
+        const attempts = await redis_connection_1.redisClient.incr((0, redis_services_1.attemptsKey)(user._id));
+        if (attempts >= 5) {
+            const blockCount = await redis_connection_1.redisClient.incr((0, redis_services_1.attemptsBlockCountKey)(user._id));
+            const blockSecs = calcBlockSecs(blockCount);
+            await redis_connection_1.redisClient.set((0, redis_services_1.attemptsBlockKey)(user._id), 0, {
+                expiration: {
+                    type: "EX",
+                    value: blockSecs
+                }
+            });
+            await redis_connection_1.redisClient.del((0, redis_services_1.attemptsKey)(user._id));
+            await redis_connection_1.redisClient.set((0, redis_services_1.attemptsKey)(user._id), 0);
+            throw new error_handle_1.BadrequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
+        }
+        else {
+            await redis_connection_1.redisClient.set((0, redis_services_1.resendOtpKey)(user._id), 0, {
+                expiration: {
+                    type: "EX",
+                    value: 60
+                }
+            });
+        }
+        const otp = (0, createOtp_1.random)(6);
+        await (0, sendEmail_1.sendEmail)({
+            to: email,
+            subject: "confirm email",
+            html: (0, emailTemplate_1.emailTemplate)({ otp, subject: "confirm email" })
+        });
+        const rediskey = (0, redis_services_1.confirmEmailKey)(user._id);
+        await redis_connection_1.redisClient.set(rediskey, await (0, hash_1.createHash)(otp), {
+            expiration: {
+                type: "EX",
+                value: 5 * 60
+            }
+        });
+        return {
+            data: {}
+        };
+    }
+    async forgetPassSendOtp(email) {
+        if (!email) {
+            throw new error_handle_1.BadrequestException("email is required");
+        }
+        const user = await user_model_1.userModel.findOne({ email });
+        if (!user) {
+            return { data: {} };
+        }
+        if (user.otp?.expireIn && new Date(user.otp.expireIn).getTime() > Date.now()) {
+            return { data: {} };
+        }
+        const otp = (0, createOtp_1.random)(6);
+        user.otp = {
+            code: await (0, hash_1.createHash)(otp),
+            expireIn: new Date(Date.now() + 5 * 60 * 1000)
+        };
+        await user.save();
+        await (0, sendEmail_1.sendEmail)({
+            to: email,
+            subject: "forget password",
+            html: (0, emailTemplate_1.emailTemplate)({
+                otp,
+                subject: "forget password"
+            })
+        });
+        return {
+            data: {}
+        };
+    }
+    async checkOtp(user, otp) {
+        if (!user.otp || new Date(user.otp.expireIn).getTime() < Date.now()) {
+            throw new error_handle_1.NotFoundException("otp expired");
+        }
+        const isMatch = (user.otp.code === String(otp)) || (await (0, hash_1.compareHash)(String(otp), user.otp.code).catch(() => false));
+        if (!isMatch) {
+            throw new error_handle_1.BadrequestException("in-valid otp");
+        }
+    }
+    async resetPassword(email, otp, password) {
+        const user = await user_model_1.userModel.findOne({ email });
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found");
+        }
+        await this.checkOtp(user, otp);
+        user.password = password;
+        user.otp = undefined;
+        await user.save();
+        return {
+            data: {}
+        };
+    }
+    async logout(userId, jti) {
+        const user = await user_model_1.userModel.findById(userId);
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found");
+        }
+        const sessionKeys = await redis_connection_1.redisClient.keys(`${(0, redis_services_1.userSessionJwtIdKey)(user._id, jti)}*`);
+        if (!sessionKeys || sessionKeys.length === 0) {
+            throw new error_handle_1.BadrequestException("already logged out");
+        }
+        const deletecount = await redis_connection_1.redisClient.del(sessionKeys);
+        if (deletecount < 1) {
+            throw new error_handle_1.BadrequestException("already logged out");
+        }
+        return {
+            data: {}
+        };
+    }
+    async logoutFromAllDevices(userId) {
+        const user = await user_model_1.userModel.findById(userId);
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found");
+        }
+        const sessionKeys = await redis_connection_1.redisClient.keys(`${(0, redis_services_1.userSessionJwtIdPrefixKey)(user._id)}*`);
+        if (!sessionKeys || sessionKeys.length === 0) {
+            throw new error_handle_1.BadrequestException("already logged out");
+        }
+        const deletecount = await redis_connection_1.redisClient.del(sessionKeys);
+        if (deletecount < 1) {
+            throw new error_handle_1.BadrequestException("already logged out");
+        }
+        return {
+            data: {}
+        };
     }
 }
 exports.userServices = new UserService();
+const signupService = (data) => exports.userServices.signupService(data);
+exports.signupService = signupService;
+const loginService = (data) => exports.userServices.loginService(data);
+exports.loginService = loginService;
+const refreshToken = (param) => exports.userServices.refreshToken(param);
+exports.refreshToken = refreshToken;
+const googleLogin = (token) => exports.userServices.googleLogin(token);
+exports.googleLogin = googleLogin;
+const facebookLogin = (accessToken) => exports.userServices.facebookLogin(accessToken);
+exports.facebookLogin = facebookLogin;
+const confirmEmail = (email, otp) => exports.userServices.confirmEmail(email, otp);
+exports.confirmEmail = confirmEmail;
+const resendConfirmEmailOtp = (email) => exports.userServices.resendConfirmEmailOtp(email);
+exports.resendConfirmEmailOtp = resendConfirmEmailOtp;
+const forgetPassSendOtp = (email) => exports.userServices.forgetPassSendOtp(email);
+exports.forgetPassSendOtp = forgetPassSendOtp;
+const resetPassword = (email, otp, pass) => exports.userServices.resetPassword(email, otp, pass);
+exports.resetPassword = resetPassword;
+const checkOtp = (user, otp) => exports.userServices.checkOtp(user, otp);
+exports.checkOtp = checkOtp;
+const logout = (userId, jti) => exports.userServices.logout(userId, jti);
+exports.logout = logout;
+const logoutFromAllDevices = (userId) => exports.userServices.logoutFromAllDevices(userId);
+exports.logoutFromAllDevices = logoutFromAllDevices;
 //# sourceMappingURL=user.service.js.map

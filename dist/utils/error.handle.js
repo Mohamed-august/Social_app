@@ -11,19 +11,19 @@ class AppError extends Error {
 exports.AppError = AppError;
 class NotFoundException extends AppError {
     constructor(msg = "not found") {
-        super("not found", 404);
+        super(msg, 404);
     }
 }
 exports.NotFoundException = NotFoundException;
 class BadrequestException extends AppError {
     constructor(msg = "bad request") {
-        super("bad request", 400);
+        super(msg, 400);
     }
 }
 exports.BadrequestException = BadrequestException;
 class UnAuthorizedException extends AppError {
     constructor(msg = "unAuthorized") {
-        super("unAuthorized", 401);
+        super(msg, 401);
     }
 }
 exports.UnAuthorizedException = UnAuthorizedException;

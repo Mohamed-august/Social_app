@@ -1,13 +1,14 @@
 import type { loginData, signupData } from "./user.validation";
+import { type HUser } from "./user.types";
+import type { Types } from "mongoose";
 declare class UserService {
-    name: string;
     private userRepo;
-    constructor();
+    private issueAuthTokens;
     signupService(data: signupData): Promise<{
         data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {
             id: string;
         }, import("mongoose").DefaultSchemaOptions> & Omit<import("./user.types").IUser & {
-            _id: import("mongoose").Types.ObjectId;
+            _id: Types.ObjectId;
         } & {
             __v: number;
         }, "id"> & import("mongoose").HydratedDocumentOverrides<{
@@ -20,7 +21,100 @@ declare class UserService {
             refreshToken: string;
         };
     }>;
+    refreshToken({ authorization }: {
+        authorization?: string | undefined;
+    }): Promise<{
+        data: {
+            accessToken: string;
+        };
+    }>;
+    googleLogin(token: string): Promise<{
+        data: {
+            accessToken: string;
+            refreshToken: string;
+        };
+    }>;
+    facebookLogin(accessToken: string): Promise<{
+        data: {
+            accessToken: string;
+            refreshToken: string;
+        };
+    }>;
+    confirmEmail(email: string, otp: string): Promise<{
+        data: {};
+    }>;
+    resendConfirmEmailOtp(email: string): Promise<{
+        data: {};
+    }>;
+    forgetPassSendOtp(email: string): Promise<{
+        data: {};
+    }>;
+    checkOtp(user: HUser, otp: string): Promise<void>;
+    resetPassword(email: string, otp: string, password: string): Promise<{
+        data: {};
+    }>;
+    logout(userId: string | Types.ObjectId, jti: string): Promise<{
+        data: {};
+    }>;
+    logoutFromAllDevices(userId: string | Types.ObjectId): Promise<{
+        data: {};
+    }>;
 }
 export declare const userServices: UserService;
+export declare const signupService: (data: signupData) => Promise<{
+    data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<import("./user.types").IUser & {
+        _id: Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>;
+}>;
+export declare const loginService: (data: loginData) => Promise<{
+    data: {
+        accessToken: string;
+        refreshToken: string;
+    };
+}>;
+export declare const refreshToken: (param: {
+    authorization?: string | undefined;
+}) => Promise<{
+    data: {
+        accessToken: string;
+    };
+}>;
+export declare const googleLogin: (token: string) => Promise<{
+    data: {
+        accessToken: string;
+        refreshToken: string;
+    };
+}>;
+export declare const facebookLogin: (accessToken: string) => Promise<{
+    data: {
+        accessToken: string;
+        refreshToken: string;
+    };
+}>;
+export declare const confirmEmail: (email: string, otp: string) => Promise<{
+    data: {};
+}>;
+export declare const resendConfirmEmailOtp: (email: string) => Promise<{
+    data: {};
+}>;
+export declare const forgetPassSendOtp: (email: string) => Promise<{
+    data: {};
+}>;
+export declare const resetPassword: (email: string, otp: string, pass: string) => Promise<{
+    data: {};
+}>;
+export declare const checkOtp: (user: HUser, otp: string) => Promise<void>;
+export declare const logout: (userId: string | Types.ObjectId, jti: string) => Promise<{
+    data: {};
+}>;
+export declare const logoutFromAllDevices: (userId: string | Types.ObjectId) => Promise<{
+    data: {};
+}>;
 export {};
 //# sourceMappingURL=user.service.d.ts.map

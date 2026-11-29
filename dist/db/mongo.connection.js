@@ -7,7 +7,7 @@ exports.DBConnection = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const config_1 = require("../config/config");
 const chalk_1 = __importDefault(require("chalk"));
-const DBConnection = () => {
+const DBConnection = async () => {
     return mongoose_1.default.connect(config_1.MONGO_URI).then(() => {
         console.log(chalk_1.default.green("DB connected successfully"));
     }).catch((err) => {

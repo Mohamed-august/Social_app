@@ -41,7 +41,10 @@ const user_controller_1 = __importStar(require("./modules/user/user.controller")
 const chalk_1 = __importDefault(require("chalk"));
 const config_1 = require("./config/config");
 const mongo_connection_1 = require("./db/mongo.connection");
+// import { userModel } from "./db/models/user.model"
+const cors_1 = __importDefault(require("cors"));
 const app = (0, express_1.default)();
+app.use((0, cors_1.default)({ origin: "*" }));
 app.use(express_1.default.json());
 (0, mongo_connection_1.DBConnection)();
 app.get("/", (req, res) => {
@@ -49,10 +52,21 @@ app.get("/", (req, res) => {
         msg: "social media app"
     });
 });
+// app.get("/hooks",async(req,res)=>{
+//     const user =await userModel.findById("6b055cdc8205b505c885aba9")
+//     if(!user)
+//     {
+//         throw new NotFoundException()
+//     }
+//     user.fullname="Mohamed Hossam"
+//     const data = await user.save()
+//     res.status(200).json({data})
+// })
 app.use(user_controller_1.routes.base, user_controller_1.default);
+app.use("/uploads", express_1.default.static("./uploads"));
 // console.log(await userModel.find())
 app.use((err, req, res, next) => {
-    res.status(err.statusCode).json({
+    res.status(err.statusCode || 500).json({
         msg: err.message,
         statusCode: err.statusCode
     });

@@ -5,28 +5,36 @@ export declare enum GenderEnum {
 }
 export declare enum ProviderEnum {
     system = 0,
-    google = 1
+    google = 1,
+    facebook = 2
 }
 export declare enum RoleEnum {
     user = 0,
     admin = 1
 }
+export interface IOtp {
+    code: string;
+    expireIn: Date;
+}
 export interface IUser {
     firstname: string;
-    lastname: String;
+    lastname: string;
     email: string;
-    password?: string;
-    phone: string | undefined;
+    password?: string | undefined;
+    confirmPassword?: string | undefined;
+    phone?: string | undefined;
     age?: number | undefined;
-    profileImage?: string;
-    gender: GenderEnum;
+    profileImage?: string | undefined;
+    gender?: GenderEnum | undefined;
     provider: ProviderEnum;
-    role?: RoleEnum;
+    role?: RoleEnum | undefined;
     bio?: string | undefined;
-    userName?: string;
-    confirmedAt: Date;
-    blockedAt: Date;
+    userName?: string | undefined;
+    confirmedAt?: Date | undefined;
+    blockedAt?: Date | undefined;
     fullname: string;
+    deletedAt?: Date | undefined;
+    otp?: IOtp | undefined;
 }
 export type HUser = HydratedDocument<IUser>;
 //# sourceMappingURL=user.types.d.ts.map

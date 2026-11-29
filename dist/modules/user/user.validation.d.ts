@@ -14,6 +14,13 @@ export declare const signupSchema: {
     }, z.core.$strict>;
 };
 export type signupData = z.infer<typeof signupSchema.body>;
+export declare const loginSchema: {
+    body: z.ZodObject<{
+        identifier: z.ZodString;
+        password: z.ZodString;
+    }, z.core.$strict>;
+};
+export type loginData = z.infer<typeof loginSchema.body>;
 export declare const resetPasswordSchema: {
     body: z.ZodObject<{
         email: z.ZodEmail;
@@ -23,11 +30,10 @@ export declare const resetPasswordSchema: {
     }, z.core.$strict>;
 };
 export type resetPasswordData = z.infer<typeof resetPasswordSchema.body>;
-export declare const loginSchema: {
+export declare const facebookLoginSchema: {
     body: z.ZodObject<{
-        password: z.ZodString;
-        identifier: z.ZodString;
+        accessToken: z.ZodString;
     }, z.core.$strict>;
 };
-export type loginData = z.infer<typeof loginSchema.body>;
+export type facebookLoginData = z.infer<typeof facebookLoginSchema.body>;
 //# sourceMappingURL=user.validation.d.ts.map
