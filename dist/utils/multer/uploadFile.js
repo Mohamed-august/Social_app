@@ -36,32 +36,61 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.uploadFile = void 0;
+exports.uploadFile = exports.imageMimeTypes = exports.StorageTypeEnum = void 0;
 const promises_1 = __importDefault(require("fs/promises"));
 const multer_1 = __importStar(require("multer"));
-const uploadFile = (dest = "/general") => {
-    const storage = (0, multer_1.diskStorage)({
-        destination: async (req, file, cb) => {
-            const userId = req.user?._id;
-            const folderName = `./uploads/${dest}_${userId}`;
-            try {
-                await promises_1.default.access(folderName);
-            }
-            catch (error) {
-                await promises_1.default.mkdir(folderName, {
-                    recursive: true
-                });
-            }
-            cb(null, folderName);
-        },
-        filename: (req, file, cb) => {
-            const username = req.user?.userName || "";
-            const filename = username + "_" + Date.now() + "_" + file.originalname;
-            cb(null, filename);
-        }
-    });
+const error_handle_1 = require("../error.handle");
+var StorageTypeEnum;
+(function (StorageTypeEnum) {
+    StorageTypeEnum[StorageTypeEnum["HARD"] = 0] = "HARD";
+    StorageTypeEnum[StorageTypeEnum["MEMORY"] = 1] = "MEMORY";
+})(StorageTypeEnum || (exports.StorageTypeEnum = StorageTypeEnum = {}));
+exports.imageMimeTypes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+];
+const uploadFile = ({ dest = "/general", storageType = StorageTypeEnum.HARD, maxFileSizeMB = 5, allowedMimeTypes, } = {}) => {
+    const storage = storageType === StorageTypeEnum.HARD
+        ? (0, multer_1.diskStorage)({
+            destination: async (req, file, cb) => {
+                const userId = req.user?._id;
+                const folderName = `./uploads/${dest}_${userId}`;
+                try {
+                    await promises_1.default.access(folderName);
+                }
+                catch {
+                    await promises_1.default.mkdir(folderName, {
+                        recursive: true,
+                    });
+                }
+                cb(null, folderName);
+            },
+            filename: (req, file, cb) => {
+                const username = req.user?.userName || "";
+                const filename = username + "_" + Date.now() + "_" + file.originalname;
+                cb(null, filename);
+            },
+        })
+        : (0, multer_1.memoryStorage)();
     return (0, multer_1.default)({
-        storage
+        storage,
+        limits: {
+            fileSize: maxFileSizeMB * 1024 * 1024,
+        },
+        ...(allowedMimeTypes
+            ? {
+                fileFilter: (req, file, cb) => {
+                    if (!allowedMimeTypes.includes(file.mimetype)) {
+                        cb(new error_handle_1.BadrequestException(`Invalid file type: ${file.mimetype}`));
+                        return;
+                    }
+                    cb(null, true);
+                },
+            }
+            : {}),
     });
 };
 exports.uploadFile = uploadFile;

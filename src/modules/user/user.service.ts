@@ -4,6 +4,7 @@ import type { loginData, signupData } from "./user.validation";
 import { sendEmail } from "../../utils/email/sendEmail";
 import { emailTemplate } from "../../utils/email/emailTemplate";
 import { compareHash, createHash } from "../../utils/security/hash";
+
 import {
     attemptsBlockCountKey,
     attemptsBlockKey,
@@ -23,6 +24,7 @@ import { ACCESS_TOKEN_SECRET, CLIENT_ID, FACEBOOK_APP_ID, FACEBOOK_APP_SECRET, R
 import { OAuth2Client } from "google-auth-library";
 import { decodeToken, TokenEnum } from "../../middlewares/auth.middleware";
 import type { Types } from "mongoose";
+import s3Services from "../../utils/aws/s3.services";
 
 const googleClient = new OAuth2Client();
 
@@ -499,6 +501,70 @@ class UserService {
 
         return {
             data: {}
+        };
+    }
+
+    async uploadProfileImage(user: HUser, file: Express.Multer.File) {
+        if (!file) {
+            throw new BadrequestException("image is required");
+        }
+
+        const previousImage = user.profileImage;
+        const key = await s3Services.UploadFile({
+            path: `users/${user._id}/profile`,
+            file,
+        });
+
+        user.profileImage = key;
+        await user.save();
+
+        if (previousImage && !previousImage.startsWith("http") && !previousImage.startsWith("uploads") && !previousImage.startsWith("./")) {
+            await s3Services.DeleteFile({ Key: previousImage }).catch(() => {});
+        }
+
+        return {
+            data: {
+                profileImage: key,
+                url: s3Services.getFileUrl(key),
+            },
+        };
+    }
+
+    async uploadUserFiles(
+        user: HUser,
+        files: { image?: Express.Multer.File[]; images?: Express.Multer.File[] } | undefined
+    ) {
+        const imageFile = files?.image?.[0];
+        const extraFiles = files?.images ?? [];
+
+        if (!imageFile && !extraFiles.length) {
+            throw new BadrequestException("at least one file is required");
+        }
+
+        let profileImage: string | undefined;
+        let profileImageUrl: string | undefined;
+
+        if (imageFile) {
+            const uploadedProfile = await this.uploadProfileImage(user, imageFile);
+            profileImage = uploadedProfile.data.profileImage;
+            profileImageUrl = uploadedProfile.data.url;
+        }
+
+        const uploadedKeys = extraFiles.length
+            ? await s3Services.UploadFiles({
+                path: `users/${user._id}/files`,
+                files: extraFiles,
+            })
+            : [];
+
+        return {
+            data: {
+                ...(profileImage ? { profileImage, profileImageUrl } : {}),
+                files: uploadedKeys.map((key) => ({
+                    key,
+                    url: s3Services.getFileUrl(key),
+                })),
+            },
         };
     }
 }

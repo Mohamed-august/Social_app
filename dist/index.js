@@ -43,6 +43,11 @@ const config_1 = require("./config/config");
 const mongo_connection_1 = require("./db/mongo.connection");
 // import { userModel } from "./db/models/user.model"
 const cors_1 = __importDefault(require("cors"));
+const s3_services_1 = __importDefault(require("./utils/aws/s3.services"));
+const node_util_1 = require("node:util");
+const node_stream_1 = require("node:stream");
+const uploadFile_1 = require("./utils/multer/uploadFile");
+const createWritePipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)({ origin: "*" }));
 app.use(express_1.default.json());
@@ -51,6 +56,11 @@ app.get("/", (req, res) => {
     res.status(200).json({
         msg: "social media app"
     });
+});
+app.get("/large", (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.HARD, dest: "xyz" }).single("large"), async (req, res, next) => {
+    const file = req.file;
+    const data = await s3_services_1.default.uploadLargeFiles({ file, partSize: 80 });
+    return res.json({ data });
 });
 // app.get("/hooks",async(req,res)=>{
 //     const user =await userModel.findById("6b055cdc8205b505c885aba9")
@@ -70,6 +80,12 @@ app.use((err, req, res, next) => {
         msg: err.message,
         statusCode: err.statusCode
     });
+});
+app.all("/test/*key", async (req, res) => {
+    const path = req.params.key.join("/");
+    const { body } = await s3_services_1.default.getFile({ key: path });
+    // res.status(200).json({ urls });
+    return createWritePipe(body, res);
 });
 app.listen(config_1.PORT, () => {
     console.log(chalk_1.default.green("server is running on port", config_1.PORT));

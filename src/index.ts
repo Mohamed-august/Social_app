@@ -6,6 +6,11 @@ import { DBConnection } from "./db/mongo.connection"
 import { type IError } from "./utils/error.handle"
 // import { userModel } from "./db/models/user.model"
 import cors from "cors"
+import s3Services from "./utils/aws/s3.services"
+import {promisify} from 'node:util'
+import {pipeline} from 'node:stream'
+import { StorageTypeEnum, uploadFile } from "./utils/multer/uploadFile"
+const createWritePipe=promisify(pipeline)
 const app =express()
 app.use(cors({origin:"*"}))
 app.use(express.json())
@@ -18,6 +23,14 @@ app.get("/",(req,res)=>
     res.status(200).json({
         msg:"social media app"
     })
+})
+
+
+app.get("/large",uploadFile({storageType:StorageTypeEnum.HARD,dest:"xyz"}).single("large"),
+async(req,res,next)=>{
+    const file= req.file as Express.Multer.File
+    const data=await s3Services.uploadLargeFiles({file, partSize:80})
+    return res.json({data})
 })
 
 // app.get("/hooks",async(req,res)=>{
@@ -44,6 +57,13 @@ app.use((err : IError , req : Request , res : Response, next : NextFunction)=>{
         statusCode:err.statusCode
     })
 })
+
+app.all("/test/*key",async(req,res)=>{
+    const path = req.params.key.join("/");
+    const { body } = await s3Services.getFile({ key: path });
+    // res.status(200).json({ urls });
+    return createWritePipe(body as NodeJS.ReadableStream, res)
+});
 
 app.listen(PORT,()=>{
     console.log(chalk.green("server is running on port",PORT));

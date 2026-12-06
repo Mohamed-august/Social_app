@@ -25,8 +25,8 @@ exports.routes = {
     confirmEmail: "/confirm-email", //PATCH
     forgetPass: "/forget-password", //PATCH
     resetPassword: "/reset-password", //PATCH
-    uploadFile: "/upload-file", //POST
-    profileImage: "/profile-image", //PATCH
+    uploadFile: "/upload-image", //POST
+    profileImage: "/update-image", //PATCH
     resendConfirmEmailOtp: "/resend-confirm-email-otp", //POST
     logoutFromAllDevices: "/logout-from-all-devices", //POST
     logoutFromOneDevice: "/logout-from-one-device" //POST
@@ -145,34 +145,32 @@ router.patch(exports.routes.resetPassword, (0, validation_middleware_1.validatio
         next(err);
     }
 });
-router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)("users").fields([
+router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY }).fields([
     { name: "image", maxCount: 1 },
     { name: "images", maxCount: 8 }
 ]), async (req, res, next) => {
     try {
-        const files = req.files;
-        const imageFile = files?.image?.[0];
-        if (imageFile && req.user) {
-            req.user.profileImage = imageFile.path;
-            await req.user.save();
+        if (!req.user) {
+            throw new error_handle_1.BadrequestException("user not found");
         }
-        (0, success_res_1.successRes)({ res, status: 200 });
+        const files = req.files;
+        const { data } = await user_service_1.userServices.uploadUserFiles(req.user, files);
+        (0, success_res_1.successRes)({ res, data, status: 200 });
     }
     catch (err) {
         next(err);
     }
 });
-router.patch(exports.routes.profileImage, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)("profileImages").single("image"), async (req, res, next) => {
+router.patch(exports.routes.profileImage, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY, allowedMimeTypes: uploadFile_1.imageMimeTypes }).single("image"), async (req, res, next) => {
     try {
         if (!req.file) {
             throw new error_handle_1.BadrequestException("image is required");
         }
-        const filePath = req.file.path;
-        if (req.user) {
-            req.user.profileImage = filePath;
-            await req.user.save();
+        if (!req.user) {
+            throw new error_handle_1.BadrequestException("user not found");
         }
-        (0, success_res_1.successRes)({ res, status: 200 });
+        const { data } = await user_service_1.userServices.uploadProfileImage(req.user, req.file);
+        (0, success_res_1.successRes)({ res, data, status: 200 });
     }
     catch (err) {
         next(err);

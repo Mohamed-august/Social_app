@@ -59,6 +59,25 @@ declare class UserService {
     logoutFromAllDevices(userId: string | Types.ObjectId): Promise<{
         data: {};
     }>;
+    uploadProfileImage(user: HUser, file: Express.Multer.File): Promise<{
+        data: {
+            profileImage: string;
+            url: string;
+        };
+    }>;
+    uploadUserFiles(user: HUser, files: {
+        image?: Express.Multer.File[];
+        images?: Express.Multer.File[];
+    } | undefined): Promise<{
+        data: {
+            profileImage?: string;
+            profileImageUrl?: string | undefined;
+            files: {
+                key: string;
+                url: string;
+            }[];
+        };
+    }>;
 }
 export declare const userServices: UserService;
 export declare const signupService: (data: signupData) => Promise<{

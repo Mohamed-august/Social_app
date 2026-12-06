@@ -2,7 +2,7 @@ import { Router } from "express";
 import { userServices } from "./user.service";
 import { successRes } from "../../utils/success.res";
 import { auth, authorization } from "../../middlewares/auth.middleware";
-import { uploadFile } from "../../utils/multer/uploadFile";
+import { imageMimeTypes, StorageTypeEnum, uploadFile } from "../../utils/multer/uploadFile";
 import { HUser, RoleEnum } from "./user.types";
 import { BadrequestException } from "../../utils/error.handle";
 import { validation } from "../../middlewares/validation.middleware";
@@ -24,8 +24,8 @@ export const routes = {
     confirmEmail: "/confirm-email", //PATCH
     forgetPass: "/forget-password", //PATCH
     resetPassword: "/reset-password", //PATCH
-    uploadFile: "/upload-file", //POST
-    profileImage: "/profile-image", //PATCH
+    uploadFile: "/upload-image", //POST
+    profileImage: "/update-image", //PATCH
     resendConfirmEmailOtp: "/resend-confirm-email-otp", //POST
     logoutFromAllDevices: "/logout-from-all-devices", //POST
     logoutFromOneDevice: "/logout-from-one-device" //POST
@@ -152,40 +152,43 @@ router.patch(routes.resetPassword, validation(resetPasswordSchema), async (req, 
 router.post(
     routes.uploadFile,
     auth,
-    uploadFile("users").fields([
+    uploadFile({ storageType: StorageTypeEnum.MEMORY }).fields([
         { name: "image", maxCount: 1 },
         { name: "images", maxCount: 8 }
     ]),
     async (req, res, next) => {
         try {
-            const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
-            const imageFile = files?.image?.[0];
-            if (imageFile && req.user) {
-                (req.user as HUser).profileImage = imageFile.path;
-                await req.user.save();
+            if (!req.user) {
+                throw new BadrequestException("user not found");
             }
-            successRes({ res, status: 200 });
+            const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+            const { data } = await userServices.uploadUserFiles(req.user as HUser, files);
+            successRes({ res, data, status: 200 });
         } catch (err) {
             next(err);
         }
     }
 );
 
-router.patch(routes.profileImage, auth, uploadFile("profileImages").single("image"), async (req, res, next) => {
-    try {
-        if (!req.file) {
-            throw new BadrequestException("image is required");
+router.patch(
+    routes.profileImage,
+    auth,
+    uploadFile({ storageType: StorageTypeEnum.MEMORY, allowedMimeTypes: imageMimeTypes }).single("image"),
+    async (req, res, next) => {
+        try {
+            if (!req.file) {
+                throw new BadrequestException("image is required");
+            }
+            if (!req.user) {
+                throw new BadrequestException("user not found");
+            }
+            const { data } = await userServices.uploadProfileImage(req.user as HUser, req.file);
+            successRes({ res, data, status: 200 });
+        } catch (err) {
+            next(err);
         }
-        const filePath = req.file.path;
-        if (req.user) {
-            (req.user as HUser).profileImage = filePath;
-            await req.user.save();
-        }
-        successRes({ res, status: 200 });
-    } catch (err) {
-        next(err);
     }
-});
+);
 
 router.post(routes.resendConfirmEmailOtp, async (req, res, next) => {
     try {

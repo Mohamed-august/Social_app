@@ -18,6 +18,7 @@ const user_types_1 = require("./user.types");
 const config_1 = require("../../config/config");
 const google_auth_library_1 = require("google-auth-library");
 const auth_middleware_1 = require("../../middlewares/auth.middleware");
+const s3_services_1 = __importDefault(require("../../utils/aws/s3.services"));
 const googleClient = new google_auth_library_1.OAuth2Client();
 const calcBlockSecs = (count) => {
     const Block_Mins_Array = [5, 15, 60, 300, 1440];
@@ -394,6 +395,56 @@ class UserService {
         }
         return {
             data: {}
+        };
+    }
+    async uploadProfileImage(user, file) {
+        if (!file) {
+            throw new error_handle_1.BadrequestException("image is required");
+        }
+        const previousImage = user.profileImage;
+        const key = await s3_services_1.default.UploadFile({
+            path: `users/${user._id}/profile`,
+            file,
+        });
+        user.profileImage = key;
+        await user.save();
+        if (previousImage && !previousImage.startsWith("http") && !previousImage.startsWith("uploads") && !previousImage.startsWith("./")) {
+            await s3_services_1.default.DeleteFile({ Key: previousImage }).catch(() => { });
+        }
+        return {
+            data: {
+                profileImage: key,
+                url: s3_services_1.default.getFileUrl(key),
+            },
+        };
+    }
+    async uploadUserFiles(user, files) {
+        const imageFile = files?.image?.[0];
+        const extraFiles = files?.images ?? [];
+        if (!imageFile && !extraFiles.length) {
+            throw new error_handle_1.BadrequestException("at least one file is required");
+        }
+        let profileImage;
+        let profileImageUrl;
+        if (imageFile) {
+            const uploadedProfile = await this.uploadProfileImage(user, imageFile);
+            profileImage = uploadedProfile.data.profileImage;
+            profileImageUrl = uploadedProfile.data.url;
+        }
+        const uploadedKeys = extraFiles.length
+            ? await s3_services_1.default.UploadFiles({
+                path: `users/${user._id}/files`,
+                files: extraFiles,
+            })
+            : [];
+        return {
+            data: {
+                ...(profileImage ? { profileImage, profileImageUrl } : {}),
+                files: uploadedKeys.map((key) => ({
+                    key,
+                    url: s3_services_1.default.getFileUrl(key),
+                })),
+            },
         };
     }
 }
