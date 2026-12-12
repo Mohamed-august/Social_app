@@ -447,6 +447,19 @@ class UserService {
             },
         };
     }
+    async presignerCreate(filename, contentType, userId) {
+        const { key, url } = await s3_services_1.default.createPresignedURL({
+            filename,
+            ContentType: contentType,
+            path: `presigned/${userId}/profileImage`,
+        });
+        return {
+            data: {
+                key,
+                url
+            }
+        };
+    }
 }
 exports.userServices = new UserService();
 const signupService = (data) => exports.userServices.signupService(data);

@@ -16,6 +16,7 @@ export declare const routes: {
     resendConfirmEmailOtp: string;
     logoutFromAllDevices: string;
     logoutFromOneDevice: string;
+    presigned: string;
 };
 export default router;
 //# sourceMappingURL=user.controller.d.ts.map

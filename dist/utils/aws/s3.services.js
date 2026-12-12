@@ -40,6 +40,7 @@ const config_1 = require("../../config/config");
 const error_handle_1 = require("../error.handle");
 const lib_storage_1 = require("@aws-sdk/lib-storage");
 const win32_1 = require("path/win32");
+const s3_request_presigner_1 = require("@aws-sdk/s3-request-presigner");
 class S3Config {
     s3Client;
     constructor() {
@@ -156,6 +157,22 @@ class S3Config {
             console.log({ err });
         });
         return result;
+    }
+    async createPresignedURL({ Bucket = config_1.BUCKET_NAME, path = "public", filename, ContentType, expiresIn = 30 }) {
+        this.ensureConfigured(Bucket);
+        const key = this.buildKey(path, { originalname: filename });
+        const command = new client_s3_1.PutObjectCommand({
+            Bucket: config_1.BUCKET_NAME,
+            Key: key,
+            ContentType
+        });
+        const url = await (0, s3_request_presigner_1.getSignedUrl)(this.s3Client, command, {
+            expiresIn
+        });
+        return {
+            url,
+            key: command.input.Key,
+        };
     }
 }
 exports.default = new S3Config();

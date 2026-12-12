@@ -21,6 +21,7 @@ import {
 import { BadrequestException } from "../error.handle";
 import { Upload } from "@aws-sdk/lib-storage";
 import { resolve } from "path/win32";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export interface S3UploadParams {
     Bucket?: string;
@@ -49,6 +50,14 @@ export interface S3UploadLargeParams {
     ACL?: ObjectCannedACL | undefined;
     partSize: number;
     key?: string;
+}
+
+export interface S3PresignedURLParams {
+    Bucket?: string;
+    path?: string;
+    filename: string;
+    ContentType: string;
+    expiresIn?: number;
 }
 
 class S3Config {
@@ -213,6 +222,30 @@ class S3Config {
             console.log({err})
         })
         return result
+    }
+    
+    async createPresignedURL({
+        Bucket = BUCKET_NAME,
+        path="public",
+        filename,
+        ContentType,
+        expiresIn=30
+    }: S3PresignedURLParams) {
+
+        this.ensureConfigured(Bucket);
+        const key=this.buildKey(path,{originalname:filename} as Express.Multer.File)
+        const command=new PutObjectCommand({
+            Bucket:BUCKET_NAME,
+            Key:key,
+            ContentType
+        })
+        const url=await getSignedUrl(this.s3Client,command,{
+            expiresIn
+        })
+        return {
+            url,
+            key:command.input.Key,
+        }
     }
 }
 

@@ -29,7 +29,8 @@ exports.routes = {
     profileImage: "/update-image", //PATCH
     resendConfirmEmailOtp: "/resend-confirm-email-otp", //POST
     logoutFromAllDevices: "/logout-from-all-devices", //POST
-    logoutFromOneDevice: "/logout-from-one-device" //POST
+    logoutFromOneDevice: "/logout-from-one-device", //POST
+    presigned: "/presigned" //POST
 };
 router.get("/", (req, res) => {
     res.status(200).json({
@@ -206,6 +207,16 @@ router.post(exports.routes.logoutFromOneDevice, auth_middleware_1.auth, async (r
         const jti = req.jti;
         await user_service_1.userServices.logout(userId, jti);
         (0, success_res_1.successRes)({ res, status: 200 });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+router.post(exports.routes.presigned, async (req, res, next) => {
+    try {
+        const { filename, ContentType, expiresIn } = req.body;
+        const { data } = await user_service_1.userServices.presignerCreate(req.body.filename, req.body.ContentType, req.user?.id);
+        (0, success_res_1.successRes)({ res, data, status: 200 });
     }
     catch (err) {
         next(err);

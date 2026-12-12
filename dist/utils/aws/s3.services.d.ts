@@ -23,6 +23,13 @@ export interface S3UploadLargeParams {
     partSize: number;
     key?: string;
 }
+export interface S3PresignedURLParams {
+    Bucket?: string;
+    path?: string;
+    filename: string;
+    ContentType: string;
+    expiresIn?: number;
+}
 declare class S3Config {
     private s3Client;
     constructor();
@@ -44,6 +51,10 @@ declare class S3Config {
         contentType: string | undefined;
     }>;
     uploadLargeFiles({ Bucket, path, file, ACL, partSize }: S3UploadLargeParams): Promise<string>;
+    createPresignedURL({ Bucket, path, filename, ContentType, expiresIn }: S3PresignedURLParams): Promise<{
+        url: string;
+        key: string | undefined;
+    }>;
 }
 declare const _default: S3Config;
 export default _default;

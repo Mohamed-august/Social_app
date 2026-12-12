@@ -78,6 +78,12 @@ declare class UserService {
             }[];
         };
     }>;
+    presignerCreate(filename: string, contentType: string, userId: string | Types.ObjectId): Promise<{
+        data: {
+            key: string | undefined;
+            url: string;
+        };
+    }>;
 }
 export declare const userServices: UserService;
 export declare const signupService: (data: signupData) => Promise<{
