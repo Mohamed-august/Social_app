@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodType } from "zod";
-import { BadrequestException } from "../utils/error.handle";
+import { BadRequestException } from "../utils/error.handle";
 
 type SchemaKeys = "body" | "params" | "query" | "headers";
 
@@ -18,7 +18,7 @@ export const validation = (schema: Partial<Record<SchemaKeys, ZodType>>) => {
         }
 
         if (validationErrors.length) {
-            throw new BadrequestException(JSON.stringify(validationErrors));
+            throw new BadRequestException(JSON.stringify(validationErrors));
         }
         next();
     };

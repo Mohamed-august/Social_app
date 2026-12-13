@@ -1,4 +1,4 @@
-import { HydratedDocument } from "mongoose"
+import { HydratedDocument,Types } from "mongoose"
 
 export enum GenderEnum {
     male,
@@ -45,3 +45,16 @@ export interface IUser {
 
 export type HUser =HydratedDocument<IUser>
 
+export enum FriendRequestEnum {
+    pending,
+    accepted,
+    rejected
+}
+
+export interface IFriendRequest {
+    to: Types.ObjectId
+    from: Types.ObjectId
+    status: FriendRequestEnum
+}
+
+export type HFriendRequest = HydratedDocument<IFriendRequest>

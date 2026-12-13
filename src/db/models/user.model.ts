@@ -162,4 +162,4 @@ userSchema.pre(["findOne","find","findOneAndUpdate","findOneAndDelete"],async fu
 userSchema.pre("aggregate",async function(this){
     console.log(this);
 })
-export const userModel = model("User",userSchema)
+export const userModel = model<IUser>("User",userSchema)

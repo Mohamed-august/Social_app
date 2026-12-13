@@ -54,7 +54,7 @@ class S3Config {
     }
     ensureConfigured(bucket) {
         if (!bucket || !config_1.REGION || !config_1.ACCESS_KEY_ID || !config_1.SECRET_ACCESS_KEY) {
-            throw new error_handle_1.BadrequestException("AWS S3 is not configured. Check BUCKET_NAME, REGION, ACCESS_KEY_ID, and SECRET_ACCESS_KEY in env.");
+            throw new error_handle_1.BadRequestException("AWS S3 is not configured. Check BUCKET_NAME, REGION, ACCESS_KEY_ID, and SECRET_ACCESS_KEY in env.");
         }
     }
     buildKey(folder, file) {
@@ -70,7 +70,7 @@ class S3Config {
         if (file.path) {
             return fs_1.default.createReadStream(file.path);
         }
-        throw new error_handle_1.BadrequestException("Uploaded file has neither buffer nor path");
+        throw new error_handle_1.BadRequestException("Uploaded file has neither buffer nor path");
     }
     getFileUrl(key, Bucket = config_1.BUCKET_NAME) {
         return `https://${Bucket}.s3.${config_1.REGION}.amazonaws.com/${key}`;
@@ -115,7 +115,7 @@ class S3Config {
     }
     async getFile({ Bucket = config_1.BUCKET_NAME, key, }) {
         if (!key.length) {
-            throw new error_handle_1.BadrequestException("key is required");
+            throw new error_handle_1.BadRequestException("key is required");
         }
         this.ensureConfigured(Bucket);
         const command = new client_s3_1.GetObjectCommand({
@@ -124,7 +124,7 @@ class S3Config {
         });
         const response = await this.s3Client.send(command);
         if (!response.Body) {
-            throw new error_handle_1.BadrequestException("file not found");
+            throw new error_handle_1.BadRequestException("file not found");
         }
         return {
             body: response.Body,
@@ -149,7 +149,7 @@ class S3Config {
         });
         const result = (await upload.done()).Key;
         if (!result) {
-            throw new error_handle_1.BadrequestException("file interrupted");
+            throw new error_handle_1.BadRequestException("file interrupted");
         }
         const rmpath = (0, win32_1.resolve)(file.path);
         (0, fs_1.rm)(rmpath, (err) => {

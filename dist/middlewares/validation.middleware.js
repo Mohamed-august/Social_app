@@ -15,7 +15,7 @@ const validation = (schema) => {
             }
         }
         if (validationErrors.length) {
-            throw new error_handle_1.BadrequestException(JSON.stringify(validationErrors));
+            throw new error_handle_1.BadRequestException(JSON.stringify(validationErrors));
         }
         next();
     };

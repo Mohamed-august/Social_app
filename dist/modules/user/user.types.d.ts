@@ -1,4 +1,4 @@
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 export declare enum GenderEnum {
     male = 0,
     female = 1
@@ -37,4 +37,15 @@ export interface IUser {
     otp?: IOtp | undefined;
 }
 export type HUser = HydratedDocument<IUser>;
+export declare enum FriendRequestEnum {
+    pending = 0,
+    accepted = 1,
+    rejected = 2
+}
+export interface IFriendRequest {
+    to: Types.ObjectId;
+    from: Types.ObjectId;
+    status: FriendRequestEnum;
+}
+export type HFriendRequest = HydratedDocument<IFriendRequest>;
 //# sourceMappingURL=user.types.d.ts.map

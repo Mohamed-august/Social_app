@@ -15,15 +15,13 @@ export declare const decodeToken: ({ authorization, tokenType }: {
     authorization?: string | undefined;
     tokenType?: TokenEnum;
 }) => Promise<{
-    user: import("mongoose").Document<unknown, {}, import("../modules/user/user.types").IUser, {
-        id: string;
-    }, import("mongoose").DefaultSchemaOptions> & Omit<import("../modules/user/user.types").IUser & {
+    user: import("mongoose").Document<unknown, {}, import("../modules/user/user.types").IUser, {}, import("mongoose").DefaultSchemaOptions> & import("../modules/user/user.types").IUser & {
         _id: Types.ObjectId;
     } & {
         __v: number;
-    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+    } & {
         id: string;
-    }>;
+    };
     jti: string;
 }>;
 export declare const auth: (req: Request, res: Response, next: NextFunction) => Promise<void>;

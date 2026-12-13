@@ -84,7 +84,7 @@ const uploadFile = ({ dest = "/general", storageType = StorageTypeEnum.HARD, max
             ? {
                 fileFilter: (req, file, cb) => {
                     if (!allowedMimeTypes.includes(file.mimetype)) {
-                        cb(new error_handle_1.BadrequestException(`Invalid file type: ${file.mimetype}`));
+                        cb(new error_handle_1.BadRequestException(`Invalid file type: ${file.mimetype}`));
                         return;
                     }
                     cb(null, true);

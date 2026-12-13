@@ -5,15 +5,13 @@ declare class UserService {
     private userRepo;
     private issueAuthTokens;
     signupService(data: signupData): Promise<{
-        data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {
-            id: string;
-        }, import("mongoose").DefaultSchemaOptions> & Omit<import("./user.types").IUser & {
+        data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IUser & {
             _id: Types.ObjectId;
         } & {
             __v: number;
-        }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        } & {
             id: string;
-        }>;
+        };
     }>;
     loginService({ identifier, password }: loginData): Promise<{
         data: {
@@ -87,15 +85,13 @@ declare class UserService {
 }
 export declare const userServices: UserService;
 export declare const signupService: (data: signupData) => Promise<{
-    data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {
-        id: string;
-    }, import("mongoose").DefaultSchemaOptions> & Omit<import("./user.types").IUser & {
+    data: import("mongoose").Document<unknown, {}, import("./user.types").IUser, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IUser & {
         _id: Types.ObjectId;
     } & {
         __v: number;
-    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+    } & {
         id: string;
-    }>;
+    };
 }>;
 export declare const loginService: (data: loginData) => Promise<{
     data: {

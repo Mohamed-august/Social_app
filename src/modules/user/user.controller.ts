@@ -4,7 +4,7 @@ import { successRes } from "../../utils/success.res";
 import { auth, authorization } from "../../middlewares/auth.middleware";
 import { imageMimeTypes, StorageTypeEnum, uploadFile } from "../../utils/multer/uploadFile";
 import { HUser, RoleEnum } from "./user.types";
-import { BadrequestException } from "../../utils/error.handle";
+import { BadRequestException } from "../../utils/error.handle";
 import { validation } from "../../middlewares/validation.middleware";
 import { facebookLoginSchema, resetPasswordSchema, signupSchema } from "./user.validation";
 import { facebookLoginTemplate } from "../../utils/templates/facebookLoginTemplate";
@@ -160,7 +160,7 @@ router.post(
     async (req, res, next) => {
         try {
             if (!req.user) {
-                throw new BadrequestException("user not found");
+                throw new BadRequestException("user not found");
             }
             const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
             const { data } = await userServices.uploadUserFiles(req.user as HUser, files);
@@ -178,10 +178,10 @@ router.patch(
     async (req, res, next) => {
         try {
             if (!req.file) {
-                throw new BadrequestException("image is required");
+                throw new BadRequestException("image is required");
             }
             if (!req.user) {
-                throw new BadrequestException("user not found");
+                throw new BadRequestException("user not found");
             }
             const { data } = await userServices.uploadProfileImage(req.user as HUser, req.file);
             successRes({ res, data, status: 200 });

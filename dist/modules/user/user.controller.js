@@ -152,7 +152,7 @@ router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.
 ]), async (req, res, next) => {
     try {
         if (!req.user) {
-            throw new error_handle_1.BadrequestException("user not found");
+            throw new error_handle_1.BadRequestException("user not found");
         }
         const files = req.files;
         const { data } = await user_service_1.userServices.uploadUserFiles(req.user, files);
@@ -165,10 +165,10 @@ router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.
 router.patch(exports.routes.profileImage, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY, allowedMimeTypes: uploadFile_1.imageMimeTypes }).single("image"), async (req, res, next) => {
     try {
         if (!req.file) {
-            throw new error_handle_1.BadrequestException("image is required");
+            throw new error_handle_1.BadRequestException("image is required");
         }
         if (!req.user) {
-            throw new error_handle_1.BadrequestException("user not found");
+            throw new error_handle_1.BadRequestException("user not found");
         }
         const { data } = await user_service_1.userServices.uploadProfileImage(req.user, req.file);
         (0, success_res_1.successRes)({ res, data, status: 200 });

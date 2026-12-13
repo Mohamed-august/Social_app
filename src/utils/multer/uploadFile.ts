@@ -1,6 +1,6 @@
     import fs from "fs/promises";
     import multer, { diskStorage, memoryStorage } from "multer";
-    import { BadrequestException } from "../error.handle";
+    import { BadRequestException } from "../error.handle";
 
     export enum StorageTypeEnum {
         HARD,
@@ -62,7 +62,7 @@
                 ? {
                     fileFilter: (req, file, cb) => {
                         if (!allowedMimeTypes.includes(file.mimetype)) {
-                            cb(new BadrequestException(`Invalid file type: ${file.mimetype}`));
+                            cb(new BadRequestException(`Invalid file type: ${file.mimetype}`));
                             return;
                         }
                         cb(null, true);

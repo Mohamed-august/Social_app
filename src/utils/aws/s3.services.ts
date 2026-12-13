@@ -18,7 +18,7 @@ import {
     SECRET_ACCESS_KEY,
 } from "../../config/config";
 
-import { BadrequestException } from "../error.handle";
+import { BadRequestException } from "../error.handle";
 import { Upload } from "@aws-sdk/lib-storage";
 import { resolve } from "path/win32";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -75,7 +75,7 @@ class S3Config {
 
     private ensureConfigured(bucket: string): void {
         if (!bucket || !REGION || !ACCESS_KEY_ID || !SECRET_ACCESS_KEY) {
-            throw new BadrequestException(
+            throw new BadRequestException(
                 "AWS S3 is not configured. Check BUCKET_NAME, REGION, ACCESS_KEY_ID, and SECRET_ACCESS_KEY in env."
             );
         }
@@ -95,7 +95,7 @@ class S3Config {
         if (file.path) {
             return fs.createReadStream(file.path);
         }
-        throw new BadrequestException("Uploaded file has neither buffer nor path");
+        throw new BadRequestException("Uploaded file has neither buffer nor path");
     }
 
     getFileUrl(key: string, Bucket: string = BUCKET_NAME): string {
@@ -172,7 +172,7 @@ class S3Config {
         key: string;
     }) {
         if (!key.length) {
-            throw new BadrequestException("key is required");
+            throw new BadRequestException("key is required");
         }
         this.ensureConfigured(Bucket);
         const command = new GetObjectCommand({
@@ -181,7 +181,7 @@ class S3Config {
         });
         const response = await this.s3Client.send(command);
         if (!response.Body) {
-            throw new BadrequestException("file not found");
+            throw new BadRequestException("file not found");
         }
         return {
             body: response.Body as NodeJS.ReadableStream,
@@ -214,7 +214,7 @@ class S3Config {
         const result=(await upload.done()).Key
         if(!result)
         {
-            throw new BadrequestException("file interrupted")
+            throw new BadRequestException("file interrupted")
         }
         const rmpath=resolve(file.path)
         rm(rmpath,(err)=>{

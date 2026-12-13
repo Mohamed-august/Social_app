@@ -16,7 +16,7 @@ import {
     userSessionJwtIdPrefixKey
 } from "../../utils/redis.services";
 import { redisClient } from "../../db/redis.connection";
-import { BadrequestException, NotFoundException } from "../../utils/error.handle";
+import { BadRequestException, NotFoundException } from "../../utils/error.handle";
 import { UserRepo } from "../../db/repo/user.repo";
 import jwt from "jsonwebtoken";
 import { GenderEnum, ProviderEnum, type HUser } from "./user.types";
@@ -88,7 +88,7 @@ class UserService {
         });
 
         if (isExist) {
-            throw new BadrequestException("email or username already exists");
+            throw new BadRequestException("email or username already exists");
         }
 
         const otp = random(6);
@@ -140,16 +140,16 @@ class UserService {
         });
 
         if (!user) {
-            throw new BadrequestException("invalid credentials");
+            throw new BadRequestException("invalid credentials");
         }
 
         if ((user.provider !== undefined && user.provider > ProviderEnum.system) || !user.password) {
-            throw new BadrequestException("use your provider");
+            throw new BadRequestException("use your provider");
         }
 
         const isMatch = await compareHash(password, user.password);
         if (!isMatch) {
-            throw new BadrequestException("invalid credentials");
+            throw new BadRequestException("invalid credentials");
         }
 
         return this.issueAuthTokens(user);
@@ -167,7 +167,7 @@ class UserService {
 
     async googleLogin(token: string) {
         if (!token) {
-            throw new BadrequestException("idToken is required");
+            throw new BadRequestException("idToken is required");
         }
 
         const ticket = await googleClient.verifyIdToken({
@@ -179,7 +179,7 @@ class UserService {
         console.log({ userData });
 
         if (!userData || !userData.email) {
-            throw new BadrequestException("Invalid Google token");
+            throw new BadRequestException("Invalid Google token");
         }
 
         const { email, name, picture } = userData;
@@ -187,7 +187,7 @@ class UserService {
 
         if (user) {
             if (user.provider !== ProviderEnum.google) {
-                throw new BadrequestException("use your provider");
+                throw new BadRequestException("use your provider");
             }
         } else {
             const nameParts = (name || email.split("@")[0] || "User").split(" ");
@@ -210,7 +210,7 @@ class UserService {
 
     async facebookLogin(accessToken: string) {
         if (!accessToken) {
-            throw new BadrequestException("accessToken is required");
+            throw new BadRequestException("accessToken is required");
         }
 
         if (FACEBOOK_APP_ID && FACEBOOK_APP_SECRET) {
@@ -223,7 +223,7 @@ class UserService {
             } | null;
 
             if (!debugRes.ok || !debugBody?.data?.is_valid || debugBody.data.app_id !== FACEBOOK_APP_ID) {
-                throw new BadrequestException("Invalid Facebook token");
+                throw new BadRequestException("Invalid Facebook token");
             }
         }
 
@@ -240,14 +240,14 @@ class UserService {
         } | null;
 
         if (!profileRes.ok || !profile?.id || !profile.email) {
-            throw new BadrequestException("Invalid Facebook token or email permission not granted");
+            throw new BadRequestException("Invalid Facebook token or email permission not granted");
         }
 
         let user = await userModel.findOne({ email: profile.email });
 
         if (user) {
             if (user.provider !== ProviderEnum.facebook) {
-                throw new BadrequestException("use your provider");
+                throw new BadRequestException("use your provider");
             }
         } else {
             const nameParts = (profile.name || profile.email.split("@")[0] || "User").split(" ");
@@ -268,7 +268,7 @@ class UserService {
 
     async confirmEmail(email: string, otp: string) {
         if (!email || !otp) {
-            throw new BadrequestException("email and otp are required");
+            throw new BadRequestException("email and otp are required");
         }
 
         const user = await userModel.findOne({
@@ -286,13 +286,13 @@ class UserService {
 
         if (isBlocked) {
             const blockedTTL = await redisClient.ttl(attemptsBlockKey(user._id));
-            throw new BadrequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
+            throw new BadRequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
         }
 
         const hashedOtp = await redisClient.get(confirmEmailKey(user._id));
 
         if (!hashedOtp) {
-            throw new BadrequestException("invalid or expired otp");
+            throw new BadRequestException("invalid or expired otp");
         }
 
         const isOtpCorrect = await compareHash(otp, hashedOtp);
@@ -310,9 +310,9 @@ class UserService {
                     }
                 });
                 await redisClient.del(attemptsKey(user._id));
-                throw new BadrequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
+                throw new BadRequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
             }
-            throw new BadrequestException("invalid otp");
+            throw new BadRequestException("invalid otp");
         }
 
         user.confirmedAt = new Date();
@@ -330,7 +330,7 @@ class UserService {
 
     async resendConfirmEmailOtp(email: string) {
         if (!email) {
-            throw new BadrequestException("email is required");
+            throw new BadRequestException("email is required");
         }
 
         const user = await userModel.findOne({
@@ -348,13 +348,13 @@ class UserService {
         const isBlocked = await redisClient.get(attemptsBlockKey(userId));
         if (isBlocked) {
             const blockedTTL = await redisClient.ttl(attemptsBlockKey(userId));
-            throw new BadrequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
+            throw new BadRequestException(`try again after ${Math.ceil(blockedTTL / 60)} M`);
         }
 
         const cannotResend = await redisClient.get(resendOtpKey(userId));
         if (cannotResend) {
             const resendTTL = await redisClient.ttl(resendOtpKey(userId));
-            throw new BadrequestException(`wait ${resendTTL > 0 ? resendTTL : 60} seconds before requesting a new otp`);
+            throw new BadRequestException(`wait ${resendTTL > 0 ? resendTTL : 60} seconds before requesting a new otp`);
         }
 
         const attempts = await redisClient.incr(attemptsKey(user._id));
@@ -369,7 +369,7 @@ class UserService {
             });
             await redisClient.del(attemptsKey(user._id));
             await redisClient.set(attemptsKey(user._id), 0);
-            throw new BadrequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
+            throw new BadRequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
         } else {
             await redisClient.set(resendOtpKey(user._id), 0, {
                 expiration: {
@@ -401,7 +401,7 @@ class UserService {
 
     async forgetPassSendOtp(email: string) {
         if (!email) {
-            throw new BadrequestException("email is required");
+            throw new BadRequestException("email is required");
         }
 
         const user = await userModel.findOne({ email });
@@ -442,7 +442,7 @@ class UserService {
         }
         const isMatch = (user.otp.code === String(otp)) || (await compareHash(String(otp), user.otp.code).catch(() => false));
         if (!isMatch) {
-            throw new BadrequestException("in-valid otp");
+            throw new BadRequestException("invalid otp");
         }
     }
 
@@ -470,12 +470,12 @@ class UserService {
 
         const sessionKeys = await redisClient.keys(`${userSessionJwtIdKey(user._id, jti)}*`);
         if (!sessionKeys || sessionKeys.length === 0) {
-            throw new BadrequestException("already logged out");
+            throw new BadRequestException("already logged out");
         }
 
         const deletecount = await redisClient.del(sessionKeys);
         if (deletecount < 1) {
-            throw new BadrequestException("already logged out");
+            throw new BadRequestException("already logged out");
         }
 
         return {
@@ -491,12 +491,12 @@ class UserService {
 
         const sessionKeys = await redisClient.keys(`${userSessionJwtIdPrefixKey(user._id)}*`);
         if (!sessionKeys || sessionKeys.length === 0) {
-            throw new BadrequestException("already logged out");
+            throw new BadRequestException("already logged out");
         }
 
         const deletecount = await redisClient.del(sessionKeys);
         if (deletecount < 1) {
-            throw new BadrequestException("already logged out");
+            throw new BadRequestException("already logged out");
         }
 
         return {
@@ -506,7 +506,7 @@ class UserService {
 
     async uploadProfileImage(user: HUser, file: Express.Multer.File) {
         if (!file) {
-            throw new BadrequestException("image is required");
+            throw new BadRequestException("image is required");
         }
 
         const previousImage = user.profileImage;
@@ -538,7 +538,7 @@ class UserService {
         const extraFiles = files?.images ?? [];
 
         if (!imageFile && !extraFiles.length) {
-            throw new BadrequestException("at least one file is required");
+            throw new BadRequestException("at least one file is required");
         }
 
         let profileImage: string | undefined;

@@ -1,14 +1,21 @@
-export interface IError extends Error {
-    statusCode: number;
-}
 export declare class AppError extends Error {
-    statusCode: number;
-    constructor(msg: string, statusCode?: number);
+    private readonly statusCode;
+    private readonly details?;
+    constructor(msg: string, statusCode: number, details?: unknown);
 }
-export declare class NotFoundException extends AppError {
+export declare class BadRequestException extends AppError {
+    constructor(msg?: string, details?: unknown);
+}
+export declare class ForbiddenException extends AppError {
     constructor(msg?: string);
 }
-export declare class BadrequestException extends AppError {
+export declare class ConflictException extends AppError {
+    constructor(msg?: string);
+}
+export declare class TooManyRequestsException extends AppError {
+    constructor(msg?: string);
+}
+export declare class NotFoundException extends AppError {
     constructor(msg?: string);
 }
 export declare class UnAuthorizedException extends AppError {
