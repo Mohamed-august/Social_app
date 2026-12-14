@@ -6,9 +6,10 @@ import { imageMimeTypes, StorageTypeEnum, uploadFile } from "../../utils/multer/
 import { HUser, RoleEnum } from "./user.types";
 import { BadRequestException } from "../../utils/error.handle";
 import { validation } from "../../middlewares/validation.middleware";
-import { facebookLoginSchema, resetPasswordSchema, signupSchema } from "./user.validation";
+import { facebookLoginSchema, resetPasswordSchema, sendFriendRequestSchema, signupSchema } from "./user.validation";
 import { facebookLoginTemplate } from "../../utils/templates/facebookLoginTemplate";
 import { FACEBOOK_APP_ID } from "../../config/config";
+import { Types } from "mongoose";
 
 const router = Router();
 
@@ -29,7 +30,10 @@ export const routes = {
     resendConfirmEmailOtp: "/resend-confirm-email-otp", //POST
     logoutFromAllDevices: "/logout-from-all-devices", //POST
     logoutFromOneDevice: "/logout-from-one-device" ,//POST
-    presigned: "/presigned" //POST
+    presigned: "/presigned" ,//POST
+    sendFriendRequest: "/friend-request",        // POST
+    listFriendRequest: "/friend-request",        // GET
+    friendReqRes: "/friend-request",              // PATCH
 };
 
 router.get("/", (req, res) => {
@@ -236,5 +240,35 @@ router.post(routes.presigned,async (req, res, next) => {
         next(err);
     }
 });
+
+router.route(routes.sendFriendRequest)
+    .post(
+        auth,
+        validation(sendFriendRequestSchema),
+        async (req, res) => {
+
+            const { data } = await userServices.sendFriendReq(req.user?._id as Types.ObjectId, req.body.to)
+
+            successRes({ res, data, status: 200 });
+        })
+    .get(auth,
+        async (req, res) => {
+
+            const { data } = await userServices.listFriendRequests(req.user?._id as Types.ObjectId)
+
+            successRes({ res, data, status: 200 });
+        }
+    )
+    .patch(auth,
+        async (req, res) => {
+            const userId = req.user?._id as Types.ObjectId
+            console.log({userId});
+            
+            const { friendReq, status } = req.body
+            const { data } = await userServices.friendRequestResponse(userId, friendReq, status)
+            successRes({ res, data, status: 200 });
+        }
+    )
+
 
 export default router;

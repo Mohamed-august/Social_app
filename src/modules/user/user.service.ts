@@ -19,12 +19,13 @@ import { redisClient } from "../../db/redis.connection";
 import { BadRequestException, NotFoundException } from "../../utils/error.handle";
 import { UserRepo } from "../../db/repo/user.repo";
 import jwt from "jsonwebtoken";
-import { GenderEnum, ProviderEnum, type HUser } from "./user.types";
+import { FriendRequestEnum, GenderEnum, ProviderEnum, type HUser } from "./user.types";
 import { ACCESS_TOKEN_SECRET, CLIENT_ID, FACEBOOK_APP_ID, FACEBOOK_APP_SECRET, REFRESH_TOKEN_SECRET } from "../../config/config";
 import { OAuth2Client } from "google-auth-library";
 import { decodeToken, TokenEnum } from "../../middlewares/auth.middleware";
 import type { Types } from "mongoose";
 import s3Services from "../../utils/aws/s3.services";
+import { friendRequestModel } from "../../db/models/friendRequest.model";
 
 const googleClient = new OAuth2Client();
 
@@ -581,6 +582,93 @@ class UserService {
         }
     }
 
+    async sendFriendReq(from: Types.ObjectId, to: Types.ObjectId) {
+        const user = await this.userRepo.findOne({
+            _id: to
+        })
+        if (!user) {
+            throw new NotFoundException("user not found")
+        }
+        const friendRequest = await friendRequestModel.create({
+            from,
+            to
+        })
+        return {
+            data: {
+                friendRequest
+            }
+        }
+    }
+
+
+
+    async listFriendRequests(userId: Types.ObjectId) {
+        const friendRequests = await friendRequestModel.find({
+            $or: [
+                { to: userId },
+                { from: userId }
+            ],
+            status: FriendRequestEnum.pending
+        }, {
+            populate: [
+                {
+                    path: "from",
+                    match: {
+                        _id: {
+                            $ne: userId
+                        }
+                    }
+                },
+                {
+                    path: "to",
+                    match: {
+                        _id: {
+                            $ne: userId
+                        }
+                    }
+                }
+            ]
+        })
+        // const friends = friendRequests.map(req => {
+
+        //     return req.to || req.from
+        // })
+        return {
+            data: {
+                friendRequests,
+                // friends
+            }
+        }
+    }
+
+
+    async friendRequestResponse(userId: Types.ObjectId, friendReq: Types.ObjectId, status: FriendRequestEnum.accepted | FriendRequestEnum.rejected) {
+        console.log({
+            _id: friendReq,
+            to: userId
+        });
+
+        const friendRequest = await friendRequestModel.findOne({
+            _id: friendReq,
+            to: userId
+        })
+        console.log({friendRequest});
+        
+        if (!friendRequest) {
+            throw new NotFoundException()
+        }
+        if (friendRequest.status != FriendRequestEnum.pending) {
+            throw new BadRequestException("friend request not pending")
+        }
+        friendRequest.status = status
+        await friendRequest.save()
+        return {
+            data: {
+                friendRequest
+            }
+        }
+
+    }
 }
 
 export const userServices = new UserService();
@@ -597,3 +685,9 @@ export const resetPassword = (email: string, otp: string, pass: string) => userS
 export const checkOtp = (user: HUser, otp: string) => userServices.checkOtp(user, otp);
 export const logout = (userId: string | Types.ObjectId, jti: string) => userServices.logout(userId, jti);
 export const logoutFromAllDevices = (userId: string | Types.ObjectId) => userServices.logoutFromAllDevices(userId);
+export const uploadProfileImage = (user: HUser, file: Express.Multer.File) => userServices.uploadProfileImage(user, file);
+export const uploadUserFiles = (user: HUser, files: { image?: Express.Multer.File[]; images?: Express.Multer.File[] } | undefined) => userServices.uploadUserFiles(user, files);
+export const presignerCreate = (filename:string,contentType:string,userId:string|Types.ObjectId) => userServices.presignerCreate(filename,contentType,userId);
+export const sendFriendReq = (from: Types.ObjectId, to: Types.ObjectId) => userServices.sendFriendReq(from, to);
+export const listFriendRequests = (userId: Types.ObjectId) => userServices.listFriendRequests(userId);
+export const friendRequestResponse = (userId: Types.ObjectId, friendReq: Types.ObjectId, status: FriendRequestEnum.accepted | FriendRequestEnum.rejected) => userServices.friendRequestResponse(userId, friendReq, status);
