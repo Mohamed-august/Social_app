@@ -1,5 +1,5 @@
 import type { loginData, signupData } from "./user.validation";
-import { type HUser } from "./user.types";
+import { FriendRequestEnum, type HUser } from "./user.types";
 import type { Types } from "mongoose";
 declare class UserService {
     private userRepo;
@@ -82,6 +82,39 @@ declare class UserService {
             url: string;
         };
     }>;
+    sendFriendReq(from: Types.ObjectId, to: Types.ObjectId): Promise<{
+        data: {
+            friendRequest: import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            };
+        };
+    }>;
+    listFriendRequests(userId: Types.ObjectId): Promise<{
+        data: {
+            friendRequests: (import("mongoose").Document<unknown, {}, Pick<import("./user.types").IFriendRequest, never>, {}, import("mongoose").DefaultSchemaOptions> & Pick<import("./user.types").IFriendRequest, never> & Required<{
+                _id: unknown;
+            }> & {
+                __v: number;
+            } & {
+                id: string;
+            })[];
+        };
+    }>;
+    friendRequestResponse(userId: Types.ObjectId, friendReq: Types.ObjectId, status: FriendRequestEnum.accepted | FriendRequestEnum.rejected): Promise<{
+        data: {
+            friendRequest: import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            };
+        };
+    }>;
 }
 export declare const userServices: UserService;
 export declare const signupService: (data: signupData) => Promise<{
@@ -136,6 +169,64 @@ export declare const logout: (userId: string | Types.ObjectId, jti: string) => P
 }>;
 export declare const logoutFromAllDevices: (userId: string | Types.ObjectId) => Promise<{
     data: {};
+}>;
+export declare const uploadProfileImage: (user: HUser, file: Express.Multer.File) => Promise<{
+    data: {
+        profileImage: string;
+        url: string;
+    };
+}>;
+export declare const uploadUserFiles: (user: HUser, files: {
+    image?: Express.Multer.File[];
+    images?: Express.Multer.File[];
+} | undefined) => Promise<{
+    data: {
+        profileImage?: string;
+        profileImageUrl?: string | undefined;
+        files: {
+            key: string;
+            url: string;
+        }[];
+    };
+}>;
+export declare const presignerCreate: (filename: string, contentType: string, userId: string | Types.ObjectId) => Promise<{
+    data: {
+        key: string | undefined;
+        url: string;
+    };
+}>;
+export declare const sendFriendReq: (from: Types.ObjectId, to: Types.ObjectId) => Promise<{
+    data: {
+        friendRequest: import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {
+            _id: Types.ObjectId;
+        } & {
+            __v: number;
+        } & {
+            id: string;
+        };
+    };
+}>;
+export declare const listFriendRequests: (userId: Types.ObjectId) => Promise<{
+    data: {
+        friendRequests: (import("mongoose").Document<unknown, {}, Pick<import("./user.types").IFriendRequest, never>, {}, import("mongoose").DefaultSchemaOptions> & Pick<import("./user.types").IFriendRequest, never> & Required<{
+            _id: unknown;
+        }> & {
+            __v: number;
+        } & {
+            id: string;
+        })[];
+    };
+}>;
+export declare const friendRequestResponse: (userId: Types.ObjectId, friendReq: Types.ObjectId, status: FriendRequestEnum.accepted | FriendRequestEnum.rejected) => Promise<{
+    data: {
+        friendRequest: import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {
+            _id: Types.ObjectId;
+        } & {
+            __v: number;
+        } & {
+            id: string;
+        };
+    };
 }>;
 export {};
 //# sourceMappingURL=user.service.d.ts.map

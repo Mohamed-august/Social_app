@@ -17,6 +17,9 @@ export declare const routes: {
     logoutFromAllDevices: string;
     logoutFromOneDevice: string;
     presigned: string;
+    sendFriendRequest: string;
+    listFriendRequest: string;
+    friendReqRes: string;
 };
 export default router;
 //# sourceMappingURL=user.controller.d.ts.map

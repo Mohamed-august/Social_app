@@ -36,4 +36,10 @@ export declare const facebookLoginSchema: {
     }, z.core.$strict>;
 };
 export type facebookLoginData = z.infer<typeof facebookLoginSchema.body>;
+export declare const sendFriendRequestSchema: {
+    body: z.ZodObject<{
+        to: z.ZodString;
+    }, z.core.$strict>;
+};
+export type sendFriendRequestData = z.infer<typeof sendFriendRequestSchema.body>;
 //# sourceMappingURL=user.validation.d.ts.map

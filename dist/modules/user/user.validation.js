@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.facebookLoginSchema = exports.resetPasswordSchema = exports.loginSchema = exports.signupSchema = void 0;
+exports.sendFriendRequestSchema = exports.facebookLoginSchema = exports.resetPasswordSchema = exports.loginSchema = exports.signupSchema = void 0;
 const zod_1 = require("zod");
 const user_types_1 = require("./user.types");
+const validation_utils_1 = require("../../utils/validation/validation.utils");
 exports.signupSchema = {
     body: zod_1.z.strictObject({
         fullname: zod_1.z.string(),
@@ -39,6 +40,11 @@ exports.resetPasswordSchema = {
 exports.facebookLoginSchema = {
     body: zod_1.z.strictObject({
         accessToken: zod_1.z.string().min(1)
+    })
+};
+exports.sendFriendRequestSchema = {
+    body: zod_1.z.strictObject({
+        to: (0, validation_utils_1.isObjectId)()
     })
 };
 //# sourceMappingURL=user.validation.js.map

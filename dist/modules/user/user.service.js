@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.logoutFromAllDevices = exports.logout = exports.checkOtp = exports.resetPassword = exports.forgetPassSendOtp = exports.resendConfirmEmailOtp = exports.confirmEmail = exports.facebookLogin = exports.googleLogin = exports.refreshToken = exports.loginService = exports.signupService = exports.userServices = void 0;
+exports.friendRequestResponse = exports.listFriendRequests = exports.sendFriendReq = exports.presignerCreate = exports.uploadUserFiles = exports.uploadProfileImage = exports.logoutFromAllDevices = exports.logout = exports.checkOtp = exports.resetPassword = exports.forgetPassSendOtp = exports.resendConfirmEmailOtp = exports.confirmEmail = exports.facebookLogin = exports.googleLogin = exports.refreshToken = exports.loginService = exports.signupService = exports.userServices = void 0;
 const createOtp_1 = require("../../utils/email/createOtp");
 const user_model_1 = require("../../db/models/user.model");
 const sendEmail_1 = require("../../utils/email/sendEmail");
@@ -19,6 +19,7 @@ const config_1 = require("../../config/config");
 const google_auth_library_1 = require("google-auth-library");
 const auth_middleware_1 = require("../../middlewares/auth.middleware");
 const s3_services_1 = __importDefault(require("../../utils/aws/s3.services"));
+const friendRequest_model_1 = require("../../db/models/friendRequest.model");
 const googleClient = new google_auth_library_1.OAuth2Client();
 const calcBlockSecs = (count) => {
     const Block_Mins_Array = [5, 15, 60, 300, 1440];
@@ -460,6 +461,84 @@ class UserService {
             }
         };
     }
+    async sendFriendReq(from, to) {
+        const user = await this.userRepo.findOne({
+            _id: to
+        });
+        if (!user) {
+            throw new error_handle_1.NotFoundException("user not found");
+        }
+        const friendRequest = await friendRequest_model_1.friendRequestModel.create({
+            from,
+            to
+        });
+        return {
+            data: {
+                friendRequest
+            }
+        };
+    }
+    async listFriendRequests(userId) {
+        const friendRequests = await friendRequest_model_1.friendRequestModel.find({
+            $or: [
+                { to: userId },
+                { from: userId }
+            ],
+            status: user_types_1.FriendRequestEnum.pending
+        }, {
+            populate: [
+                {
+                    path: "from",
+                    match: {
+                        _id: {
+                            $ne: userId
+                        }
+                    }
+                },
+                {
+                    path: "to",
+                    match: {
+                        _id: {
+                            $ne: userId
+                        }
+                    }
+                }
+            ]
+        });
+        // const friends = friendRequests.map(req => {
+        //     return req.to || req.from
+        // })
+        return {
+            data: {
+                friendRequests,
+                // friends
+            }
+        };
+    }
+    async friendRequestResponse(userId, friendReq, status) {
+        console.log({
+            _id: friendReq,
+            to: userId
+        });
+        const friendRequest = await friendRequest_model_1.friendRequestModel.findOne({
+            _id: friendReq,
+            to: userId
+        });
+        console.log({ friendRequest });
+        if (!friendRequest) {
+            throw new error_handle_1.NotFoundException();
+        }
+        if (friendRequest.status != user_types_1.FriendRequestEnum.pending) {
+            throw new error_handle_1.BadRequestException("friend request not pending");
+        }
+        friendRequest.status = status;
+        await friendRequest.save();
+        return {
+            data: {
+                friendRequest
+            }
+        };
+    }
 }
 exports.userServices = new UserService();
 const signupService = (data) => exports.userServices.signupService(data);
@@ -486,4 +565,16 @@ const logout = (userId, jti) => exports.userServices.logout(userId, jti);
 exports.logout = logout;
 const logoutFromAllDevices = (userId) => exports.userServices.logoutFromAllDevices(userId);
 exports.logoutFromAllDevices = logoutFromAllDevices;
+const uploadProfileImage = (user, file) => exports.userServices.uploadProfileImage(user, file);
+exports.uploadProfileImage = uploadProfileImage;
+const uploadUserFiles = (user, files) => exports.userServices.uploadUserFiles(user, files);
+exports.uploadUserFiles = uploadUserFiles;
+const presignerCreate = (filename, contentType, userId) => exports.userServices.presignerCreate(filename, contentType, userId);
+exports.presignerCreate = presignerCreate;
+const sendFriendReq = (from, to) => exports.userServices.sendFriendReq(from, to);
+exports.sendFriendReq = sendFriendReq;
+const listFriendRequests = (userId) => exports.userServices.listFriendRequests(userId);
+exports.listFriendRequests = listFriendRequests;
+const friendRequestResponse = (userId, friendReq, status) => exports.userServices.friendRequestResponse(userId, friendReq, status);
+exports.friendRequestResponse = friendRequestResponse;
 //# sourceMappingURL=user.service.js.map

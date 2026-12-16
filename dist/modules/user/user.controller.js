@@ -30,7 +30,10 @@ exports.routes = {
     resendConfirmEmailOtp: "/resend-confirm-email-otp", //POST
     logoutFromAllDevices: "/logout-from-all-devices", //POST
     logoutFromOneDevice: "/logout-from-one-device", //POST
-    presigned: "/presigned" //POST
+    presigned: "/presigned", //POST
+    sendFriendRequest: "/friend-request", // POST
+    listFriendRequest: "/friend-request", // GET
+    friendReqRes: "/friend-request", // PATCH
 };
 router.get("/", (req, res) => {
     res.status(200).json({
@@ -221,6 +224,22 @@ router.post(exports.routes.presigned, async (req, res, next) => {
     catch (err) {
         next(err);
     }
+});
+router.route(exports.routes.sendFriendRequest)
+    .post(auth_middleware_1.auth, (0, validation_middleware_1.validation)(user_validation_1.sendFriendRequestSchema), async (req, res) => {
+    const { data } = await user_service_1.userServices.sendFriendReq(req.user?._id, req.body.to);
+    (0, success_res_1.successRes)({ res, data, status: 200 });
+})
+    .get(auth_middleware_1.auth, async (req, res) => {
+    const { data } = await user_service_1.userServices.listFriendRequests(req.user?._id);
+    (0, success_res_1.successRes)({ res, data, status: 200 });
+})
+    .patch(auth_middleware_1.auth, async (req, res) => {
+    const userId = req.user?._id;
+    console.log({ userId });
+    const { friendReq, status } = req.body;
+    const { data } = await user_service_1.userServices.friendRequestResponse(userId, friendReq, status);
+    (0, success_res_1.successRes)({ res, data, status: 200 });
 });
 exports.default = router;
 //# sourceMappingURL=user.controller.js.map
