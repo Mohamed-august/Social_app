@@ -49,8 +49,11 @@ exports.routes = {
     post: "/:postId", // GET | PATCH | DELETE
     react: "/:postId/react", // PATCH
 };
-const uploadAttachments = (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY }).array("attachments", post_validation_1.MAX_POST_ATTACHMENTS);
-router.route(exports.routes.posts)
+const uploadAttachments = (0, uploadFile_1.uploadFile)({
+    storageType: uploadFile_1.StorageTypeEnum.MEMORY,
+}).array("attachments", post_validation_1.MAX_POST_ATTACHMENTS);
+router
+    .route(exports.routes.posts)
     .post(auth_middleware_1.auth, uploadAttachments, (0, validation_middleware_1.validation)(post_validation_1.createPostSchema), async (req, res) => {
     const { data } = await post_services_1.postServices.createPost(req.user, req.body, req.files);
     (0, success_res_1.successRes)({ res, data, status: 201 });
@@ -61,7 +64,8 @@ router.route(exports.routes.posts)
     const { data } = await post_services_1.postServices.listPosts(req.user, query);
     (0, success_res_1.successRes)({ res, data, status: 201 });
 });
-router.route(exports.routes.post)
+router
+    .route(exports.routes.post)
     .get(auth_middleware_1.auth, (0, validation_middleware_1.validation)(post_validation_1.postIdSchema), async (req, res) => {
     const { data } = await post_services_1.postServices.getPost(req.user, req.params.postId);
     (0, success_res_1.successRes)({ res, data });

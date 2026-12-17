@@ -1,4 +1,4 @@
-export declare const sendEmail: ({ to, subject, html }: {
+export declare const sendEmail: ({ to, subject, html, }: {
     to: string;
     subject: string;
     html: string;

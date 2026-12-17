@@ -12,6 +12,7 @@ const validation_middleware_1 = require("../../middlewares/validation.middleware
 const user_validation_1 = require("./user.validation");
 const facebookLoginTemplate_1 = require("../../utils/templates/facebookLoginTemplate");
 const config_1 = require("../../config/config");
+const fileCheck_1 = require("../../utils/multer/fileCheck");
 const router = (0, express_1.Router)();
 exports.routes = {
     base: "/users",
@@ -37,7 +38,7 @@ exports.routes = {
 };
 router.get("/", (req, res) => {
     res.status(200).json({
-        msg: "user module"
+        msg: "user module",
     });
 });
 router.post(exports.routes.signup, (0, validation_middleware_1.validation)(user_validation_1.signupSchema), async (req, res, next) => {
@@ -66,7 +67,7 @@ router.get(exports.routes.profile, auth_middleware_1.auth, (0, auth_middleware_1
         (0, success_res_1.successRes)({
             res,
             status: 200,
-            data: { data: user }
+            data: { data: user },
         });
     }
     catch (err) {
@@ -76,11 +77,13 @@ router.get(exports.routes.profile, auth_middleware_1.auth, (0, auth_middleware_1
 router.post(exports.routes.refreshToken, async (req, res, next) => {
     try {
         const authorizationHeader = req.headers.authorization;
-        const { data } = await user_service_1.userServices.refreshToken({ authorization: authorizationHeader });
+        const { data } = await user_service_1.userServices.refreshToken({
+            authorization: authorizationHeader,
+        });
         (0, success_res_1.successRes)({
             res,
             data,
-            status: 200
+            status: 200,
         });
     }
     catch (err) {
@@ -97,10 +100,13 @@ router.post(exports.routes.googleSignup, async (req, res, next) => {
     }
 });
 router.get(exports.routes.facebookLogin, (req, res) => {
-    res.status(200).type("html").send((0, facebookLoginTemplate_1.facebookLoginTemplate)({
+    res
+        .status(200)
+        .type("html")
+        .send((0, facebookLoginTemplate_1.facebookLoginTemplate)({
         facebookAppId: config_1.FACEBOOK_APP_ID,
         apiEndpoint: `${exports.routes.base}${exports.routes.facebookLogin}`,
-        loginEndpoint: `${exports.routes.base}${exports.routes.login}`
+        loginEndpoint: `${exports.routes.base}${exports.routes.login}`,
     }));
 });
 router.post(exports.routes.facebookLogin, (0, validation_middleware_1.validation)(user_validation_1.facebookLoginSchema), async (req, res, next) => {
@@ -129,7 +135,7 @@ router.patch(exports.routes.forgetPass, async (req, res, next) => {
         (0, success_res_1.successRes)({
             res,
             msg: "otp send to email if exist",
-            status: 200
+            status: 200,
         });
     }
     catch (err) {
@@ -142,7 +148,7 @@ router.patch(exports.routes.resetPassword, (0, validation_middleware_1.validatio
         await user_service_1.userServices.resetPassword(email, otp, password);
         (0, success_res_1.successRes)({
             res,
-            status: 200
+            status: 200,
         });
     }
     catch (err) {
@@ -151,8 +157,8 @@ router.patch(exports.routes.resetPassword, (0, validation_middleware_1.validatio
 });
 router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY }).fields([
     { name: "image", maxCount: 1 },
-    { name: "images", maxCount: 8 }
-]), async (req, res, next) => {
+    { name: "images", maxCount: 8 },
+]), (0, fileCheck_1.fileCheck)(), async (req, res, next) => {
     try {
         if (!req.user) {
             throw new error_handle_1.BadRequestException("user not found");
@@ -165,7 +171,10 @@ router.post(exports.routes.uploadFile, auth_middleware_1.auth, (0, uploadFile_1.
         next(err);
     }
 });
-router.patch(exports.routes.profileImage, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY, allowedMimeTypes: uploadFile_1.imageMimeTypes }).single("image"), async (req, res, next) => {
+router.patch(exports.routes.profileImage, auth_middleware_1.auth, (0, uploadFile_1.uploadFile)({
+    storageType: uploadFile_1.StorageTypeEnum.MEMORY,
+    allowedMimeTypes: uploadFile_1.imageMimeTypes,
+}).single("image"), (0, fileCheck_1.fileCheck)(), async (req, res, next) => {
     try {
         if (!req.file) {
             throw new error_handle_1.BadRequestException("image is required");
@@ -187,7 +196,7 @@ router.post(exports.routes.resendConfirmEmailOtp, async (req, res, next) => {
         (0, success_res_1.successRes)({
             res,
             data,
-            status: 200
+            status: 200,
         });
     }
     catch (err) {
@@ -225,7 +234,8 @@ router.post(exports.routes.presigned, async (req, res, next) => {
         next(err);
     }
 });
-router.route(exports.routes.sendFriendRequest)
+router
+    .route(exports.routes.sendFriendRequest)
     .post(auth_middleware_1.auth, (0, validation_middleware_1.validation)(user_validation_1.sendFriendRequestSchema), async (req, res) => {
     const { data } = await user_service_1.userServices.sendFriendReq(req.user?._id, req.body.to);
     (0, success_res_1.successRes)({ res, data, status: 200 });

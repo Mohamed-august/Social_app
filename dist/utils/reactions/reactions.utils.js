@@ -13,7 +13,8 @@ const reactionsSummary = (reactions) => {
 };
 exports.reactionsSummary = reactionsSummary;
 const toggleReactionPipeline = (userId, reaction) => {
-    return [{
+    return [
+        {
             $set: {
                 reactions: {
                     $let: {
@@ -23,7 +24,9 @@ const toggleReactionPipeline = (userId, reaction) => {
                             $cond: [
                                 // react not found -> add it at the end
                                 { $not: [{ $in: [userId, "$$reactions.userId"] }] },
-                                { $concatArrays: ["$$reactions", [{ userId, type: reaction }]] },
+                                {
+                                    $concatArrays: ["$$reactions", [{ userId, type: reaction }]],
+                                },
                                 // react found -> go over every react:
                                 //   same type      -> null (removed by the $filter below)
                                 //   different type -> replaced with the new type
@@ -41,22 +44,23 @@ const toggleReactionPipeline = (userId, reaction) => {
                                                             $cond: [
                                                                 { $eq: ["$$this.type", reaction] },
                                                                 null,
-                                                                { userId: "$$this.userId", type: reaction }
-                                                            ]
-                                                        }
-                                                    ]
-                                                }
-                                            }
+                                                                { userId: "$$this.userId", type: reaction },
+                                                            ],
+                                                        },
+                                                    ],
+                                                },
+                                            },
                                         },
-                                        cond: { $ne: ["$$this", null] }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        }];
+                                        cond: { $ne: ["$$this", null] },
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                },
+            },
+        },
+    ];
 };
 exports.toggleReactionPipeline = toggleReactionPipeline;
 //# sourceMappingURL=reactions.utils.js.map

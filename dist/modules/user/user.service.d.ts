@@ -19,7 +19,7 @@ declare class UserService {
             refreshToken: string;
         };
     }>;
-    refreshToken({ authorization }: {
+    refreshToken({ authorization, }: {
         authorization?: string | undefined;
     }): Promise<{
         data: {

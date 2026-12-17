@@ -1,37 +1,45 @@
-import express, { type NextFunction, type Request, type Response } from "express"
-import userRouter, { routes as userRoutes} from "./modules/user/user.controller"
-import chalk from "chalk"
-import { PORT } from "./config/config"
-import { DBConnection } from "./db/mongo.connection"
-import { type IError } from "./utils/error.types"
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
+import userRouter, {
+  routes as userRoutes,
+} from "./modules/user/user.controller";
+import chalk from "chalk";
+import { PORT } from "./config/config";
+import { DBConnection } from "./db/mongo.connection";
+import { type IError } from "./utils/error.types";
 // import { userModel } from "./db/models/user.model"
-import cors from "cors"
-import s3Services from "./utils/aws/s3.services"
-import {promisify} from 'node:util'
-import {pipeline} from 'node:stream'
-import { StorageTypeEnum, uploadFile } from "./utils/multer/uploadFile"
-const createWritePipe=promisify(pipeline)
-const app =express()
-app.use(cors({origin:"*"}))
-app.use(express.json())
+import cors from "cors";
+import s3Services from "./utils/aws/s3.services";
+import { promisify } from "node:util";
+import { pipeline } from "node:stream";
+import { StorageTypeEnum, uploadFile } from "./utils/multer/uploadFile";
+const createWritePipe = promisify(pipeline);
+const app = express();
+app.use(cors({ origin: "*" }));
+app.use(express.json());
 
-DBConnection()
+DBConnection();
 
+app.get("/", (req, res) => {
+  res.status(200).json({
+    msg: "social media app",
+  });
+});
 
-app.get("/",(req,res)=>
-{
-    res.status(200).json({
-        msg:"social media app"
-    })
-})
-
-
-app.get("/large",uploadFile({storageType:StorageTypeEnum.HARD,dest:"xyz"}).single("large"),
-async(req,res,next)=>{
-    const file= req.file as Express.Multer.File
-    const data=await s3Services.uploadLargeFiles({file, partSize:80})
-    return res.json({data})
-})
+app.get(
+  "/large",
+  uploadFile({ storageType: StorageTypeEnum.HARD, dest: "xyz" }).single(
+    "large",
+  ),
+  async (req, res, next) => {
+    const file = req.file as Express.Multer.File;
+    const data = await s3Services.uploadLargeFiles({ file, partSize: 80 });
+    return res.json({ data });
+  },
+);
 
 // app.get("/hooks",async(req,res)=>{
 //     const user =await userModel.findById("6b055cdc8205b505c885aba9")
@@ -44,28 +52,26 @@ async(req,res,next)=>{
 //     res.status(200).json({data})
 // })
 
-app.use(userRoutes.base,userRouter)
+app.use(userRoutes.base, userRouter);
 
-app.use("/uploads",express.static("./uploads"))
+app.use("/uploads", express.static("./uploads"));
 
 // console.log(await userModel.find())
 
-app.use((err : IError , req : Request , res : Response, next : NextFunction)=>{
-
-    res.status(err.statusCode || 500).json({
-        msg:err.message,
-        statusCode:err.statusCode
-    })
-})
-
-app.all("/test/*key",async(req,res)=>{
-    const path = req.params.key.join("/");
-    const { body } = await s3Services.getFile({ key: path });
-    // res.status(200).json({ urls });
-    return createWritePipe(body as NodeJS.ReadableStream, res)
+app.use((err: IError, req: Request, res: Response, next: NextFunction) => {
+  res.status(err.statusCode || 500).json({
+    msg: err.message,
+    statusCode: err.statusCode,
+  });
 });
 
-app.listen(PORT,()=>{
-    console.log(chalk.green("server is running on port",PORT));
-    
-})
+app.all("/test/*key", async (req, res) => {
+  const path = req.params.key.join("/");
+  const { body } = await s3Services.getFile({ key: path });
+  // res.status(200).json({ urls });
+  return createWritePipe(body as NodeJS.ReadableStream, res);
+});
+
+app.listen(PORT, () => {
+  console.log(chalk.green("server is running on port", PORT));
+});

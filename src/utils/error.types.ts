@@ -1,5 +1,4 @@
 export interface IError extends Error {
-
-    statusCode: number
-    details?: unknown
+  statusCode: number;
+  details?: unknown;
 }

@@ -1,5 +1,5 @@
 import { Response } from "express";
-export declare const successRes: ({ res, data, msg, status }: {
+export declare const successRes: ({ res, data, msg, status, }: {
     res: Response;
     data?: Object;
     msg?: string;

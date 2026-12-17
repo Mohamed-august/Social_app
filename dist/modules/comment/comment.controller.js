@@ -17,8 +17,11 @@ exports.routes = {
     replies: "/:commentId/replies", // POST | GET
     react: "/:commentId/react", // PATCH
 };
-const uploadAttachment = (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.MEMORY }).single("attachment");
-router.route(exports.routes.comments)
+const uploadAttachment = (0, uploadFile_1.uploadFile)({
+    storageType: uploadFile_1.StorageTypeEnum.MEMORY,
+}).single("attachment");
+router
+    .route(exports.routes.comments)
     .post(auth_middleware_1.auth, uploadAttachment, (0, validation_middleware_1.validation)(comment_validation_1.createCommentSchema), async (req, res) => {
     const { data } = await comment_services_1.commentServices.createComment(req.user, req.params.postId, req.body, req.file);
     (0, success_res_1.successRes)({ res, data, status: 201 });
@@ -28,10 +31,11 @@ router.route(exports.routes.comments)
     const query = comment_validation_1.listCommentsSchema.query.parse(req.query);
     const { data } = await comment_services_1.commentServices.listComments(req.user, req.params.postId, query);
     return {
-        data
+        data,
     };
 });
-router.route(exports.routes.comment)
+router
+    .route(exports.routes.comment)
     .get(auth_middleware_1.auth, (0, validation_middleware_1.validation)(comment_validation_1.commentIdSchema), async (req, res) => {
     const { data } = await comment_services_1.commentServices.getComment(req.user, req.params.postId, req.params.commentId);
 })
@@ -43,16 +47,17 @@ router.route(exports.routes.comment)
     const { data } = await comment_services_1.commentServices.deleteComment(req.user, req.params.postId, req.params.commentId);
     return {
         data,
-        msg: "comment deleted"
+        msg: "comment deleted",
     };
 });
-router.route(exports.routes.replies)
+router
+    .route(exports.routes.replies)
     .post(auth_middleware_1.auth, uploadAttachment, (0, validation_middleware_1.validation)(comment_validation_1.replyCommentSchema), async (req, res) => {
     const { data } = await comment_services_1.commentServices.replyComment(req.user, req.params.postId, req.params.commentId, req.body, req.file);
     return {
         data,
         status: 201,
-        msg: "reply created"
+        msg: "reply created",
     };
 })
     .get(auth_middleware_1.auth, (0, validation_middleware_1.validation)(comment_validation_1.listRepliesSchema), async (req, res) => {

@@ -15,7 +15,7 @@ var TokenEnum;
     TokenEnum[TokenEnum["access"] = 0] = "access";
     TokenEnum[TokenEnum["refresh"] = 1] = "refresh";
 })(TokenEnum || (exports.TokenEnum = TokenEnum = {}));
-const decodeToken = async ({ authorization, tokenType = TokenEnum.access }) => {
+const decodeToken = async ({ authorization, tokenType = TokenEnum.access, }) => {
     console.log({ authorization });
     if (!authorization || !authorization.startsWith("Bearer ")) {
         throw new error_handle_1.UnAuthorizedException();
@@ -24,9 +24,7 @@ const decodeToken = async ({ authorization, tokenType = TokenEnum.access }) => {
     if (!token) {
         throw new error_handle_1.UnAuthorizedException();
     }
-    const payload = jsonwebtoken_1.default.verify(token, tokenType == TokenEnum.access ?
-        config_1.ACCESS_TOKEN_SECRET :
-        config_1.REFRESH_TOKEN_SECRET);
+    const payload = jsonwebtoken_1.default.verify(token, tokenType == TokenEnum.access ? config_1.ACCESS_TOKEN_SECRET : config_1.REFRESH_TOKEN_SECRET);
     const user = await user_model_1.userModel.findById(payload._id);
     if (!user) {
         throw new error_handle_1.UnAuthorizedException();
@@ -47,7 +45,10 @@ const decodeToken = async ({ authorization, tokenType = TokenEnum.access }) => {
 exports.decodeToken = decodeToken;
 const auth = async (req, res, next) => {
     const { authorization } = req.headers;
-    const { jti, user } = await (0, exports.decodeToken)({ authorization, tokenType: TokenEnum.access });
+    const { jti, user } = await (0, exports.decodeToken)({
+        authorization,
+        tokenType: TokenEnum.access,
+    });
     req.user = user;
     req.jti = jti;
     next();
@@ -55,7 +56,9 @@ const auth = async (req, res, next) => {
 exports.auth = auth;
 const authorization = (...roles) => {
     return (req, res, next) => {
-        if (!req.user || req.user.role === undefined || !roles.includes(req.user.role)) {
+        if (!req.user ||
+            req.user.role === undefined ||
+            !roles.includes(req.user.role)) {
             throw new error_handle_1.UnAuthorizedException();
         }
         next();

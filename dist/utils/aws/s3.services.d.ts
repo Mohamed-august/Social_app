@@ -50,8 +50,8 @@ declare class S3Config {
         body: NodeJS.ReadableStream;
         contentType: string | undefined;
     }>;
-    uploadLargeFiles({ Bucket, path, file, ACL, partSize }: S3UploadLargeParams): Promise<string>;
-    createPresignedURL({ Bucket, path, filename, ContentType, expiresIn }: S3PresignedURLParams): Promise<{
+    uploadLargeFiles({ Bucket, path, file, ACL, partSize, }: S3UploadLargeParams): Promise<string>;
+    createPresignedURL({ Bucket, path, filename, ContentType, expiresIn, }: S3PresignedURLParams): Promise<{
         url: string;
         key: string | undefined;
     }>;

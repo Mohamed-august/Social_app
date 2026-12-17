@@ -60,7 +60,9 @@ class S3Config {
     buildKey(folder, file) {
         const cleanFolder = folder.replace(/^\/+|\/+$/g, "");
         const cleanFilename = file.originalname.replace(/\s+/g, "_");
-        const appPrefix = config_1.APPLICATION_NAME ? `${config_1.APPLICATION_NAME.replace(/^\/+|\/+$/g, "")}/` : "";
+        const appPrefix = config_1.APPLICATION_NAME
+            ? `${config_1.APPLICATION_NAME.replace(/^\/+|\/+$/g, "")}/`
+            : "";
         return `${appPrefix}${cleanFolder}/${(0, nanoid_1.nanoid)(10)}_${cleanFilename}`;
     }
     resolveBody(file) {
@@ -100,7 +102,7 @@ class S3Config {
                 Bucket,
                 path,
                 file,
-                ACL
+                ACL,
             });
             keys.push(key);
         }
@@ -131,7 +133,7 @@ class S3Config {
             contentType: response.ContentType,
         };
     }
-    async uploadLargeFiles({ Bucket = config_1.BUCKET_NAME, path = "public", file, ACL, partSize }) {
+    async uploadLargeFiles({ Bucket = config_1.BUCKET_NAME, path = "public", file, ACL, partSize, }) {
         this.ensureConfigured(Bucket);
         const upload = new lib_storage_1.Upload({
             client: this.s3Client,
@@ -140,9 +142,9 @@ class S3Config {
                 Key: this.buildKey(path, file),
                 Body: (0, fs_1.createReadStream)(file.path),
                 ContentType: file.mimetype,
-                ACL
+                ACL,
             },
-            partSize: partSize * 1024 * 1024
+            partSize: partSize * 1024 * 1024,
         });
         upload.on("httpUploadProgress", (progress) => {
             console.log(`Uploaded ${progress.loaded} bytes out of ${progress.total} bytes`);
@@ -158,16 +160,18 @@ class S3Config {
         });
         return result;
     }
-    async createPresignedURL({ Bucket = config_1.BUCKET_NAME, path = "public", filename, ContentType, expiresIn = 30 }) {
+    async createPresignedURL({ Bucket = config_1.BUCKET_NAME, path = "public", filename, ContentType, expiresIn = 30, }) {
         this.ensureConfigured(Bucket);
-        const key = this.buildKey(path, { originalname: filename });
+        const key = this.buildKey(path, {
+            originalname: filename,
+        });
         const command = new client_s3_1.PutObjectCommand({
             Bucket: config_1.BUCKET_NAME,
             Key: key,
-            ContentType
+            ContentType,
         });
         const url = await (0, s3_request_presigner_1.getSignedUrl)(this.s3Client, command, {
-            expiresIn
+            expiresIn,
         });
         return {
             url,

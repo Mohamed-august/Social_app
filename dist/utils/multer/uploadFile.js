@@ -39,7 +39,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.uploadFile = exports.imageMimeTypes = exports.StorageTypeEnum = void 0;
 const promises_1 = __importDefault(require("fs/promises"));
 const multer_1 = __importStar(require("multer"));
-const error_handle_1 = require("../error.handle");
 var StorageTypeEnum;
 (function (StorageTypeEnum) {
     StorageTypeEnum[StorageTypeEnum["HARD"] = 0] = "HARD";
@@ -47,10 +46,15 @@ var StorageTypeEnum;
 })(StorageTypeEnum || (exports.StorageTypeEnum = StorageTypeEnum = {}));
 exports.imageMimeTypes = [
     "image/jpeg",
-    "image/jpg",
     "image/png",
     "image/webp",
     "image/gif",
+    "image/svg+xml",
+    "image/avif",
+    "image/bmp",
+    "image/tiff",
+    "image/x-icon",
+    "image/heif",
 ];
 const uploadFile = ({ dest = "/general", storageType = StorageTypeEnum.HARD, maxFileSizeMB = 5, allowedMimeTypes, } = {}) => {
     const storage = storageType === StorageTypeEnum.HARD
@@ -77,20 +81,6 @@ const uploadFile = ({ dest = "/general", storageType = StorageTypeEnum.HARD, max
         : (0, multer_1.memoryStorage)();
     return (0, multer_1.default)({
         storage,
-        limits: {
-            fileSize: maxFileSizeMB * 1024 * 1024,
-        },
-        ...(allowedMimeTypes
-            ? {
-                fileFilter: (req, file, cb) => {
-                    if (!allowedMimeTypes.includes(file.mimetype)) {
-                        cb(new error_handle_1.BadRequestException(`Invalid file type: ${file.mimetype}`));
-                        return;
-                    }
-                    cb(null, true);
-                },
-            }
-            : {}),
     });
 };
 exports.uploadFile = uploadFile;

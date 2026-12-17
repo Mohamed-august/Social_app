@@ -15,7 +15,7 @@ class CommentService {
     populate = [
         { path: "createdBy", select: AUTHOR_FIELDS },
         { path: "tags", select: AUTHOR_FIELDS },
-        { path: "repliesCount" }
+        { path: "repliesCount" },
     ];
     // ---------------------------------- helpers ----------------------------------
     async uploadAttachment(user, file) {
@@ -24,11 +24,14 @@ class CommentService {
         }
         return await s3_services_1.default.UploadFile({
             path: `${user._id}/comments`,
-            file
+            file,
         });
     }
     async findComment(post, commentId) {
-        const comment = await this.commentRepo.findOne({ _id: commentId, postId: post._id });
+        const comment = await this.commentRepo.findOne({
+            _id: commentId,
+            postId: post._id,
+        });
         if (!comment) {
             throw new error_handle_1.NotFoundException("comment not found");
         }
@@ -40,9 +43,9 @@ class CommentService {
                 skip: (page - 1) * limit,
                 limit,
                 sort: { createdAt: sort },
-                populate: this.populate
+                populate: this.populate,
             }),
-            this.commentRepo.countDocuments(filter)
+            this.commentRepo.countDocuments(filter),
         ]);
         return {
             comments,
@@ -50,8 +53,8 @@ class CommentService {
                 page,
                 limit,
                 total,
-                pages: Math.ceil(total / limit)
-            }
+                pages: Math.ceil(total / limit),
+            },
         };
     }
     // shared by comment and reply
@@ -62,12 +65,14 @@ class CommentService {
         if (!data.content && !file) {
             throw new error_handle_1.BadRequestException("comment must have content or attachment");
         }
-        const tags = data.tags ? await post_services_1.postServices.validateTags(user, data.tags) : [];
+        const tags = data.tags
+            ? await post_services_1.postServices.validateTags(user, data.tags)
+            : [];
         const attachment = await this.uploadAttachment(user, file);
         const commentData = {
             postId: post._id,
             createdBy: user._id,
-            tags
+            tags,
         };
         if (parentId)
             commentData.commentId = parentId;
@@ -120,7 +125,9 @@ class CommentService {
             throw new error_handle_1.ForbiddenException("you can only edit your own comments");
         }
         const removeAttachment = data.removeAttachment && !file;
-        if (!data.content && !comment.content && (removeAttachment || (!comment.attachment && !file))) {
+        if (!data.content &&
+            !comment.content &&
+            (removeAttachment || (!comment.attachment && !file))) {
             throw new error_handle_1.BadRequestException("comment must have content or attachment");
         }
         if (data.content !== undefined)
@@ -129,7 +136,7 @@ class CommentService {
             comment.tags = await post_services_1.postServices.validateTags(user, data.tags);
         if (file) {
             // a new file replaces the old attachment
-            comment.attachment = await this.uploadAttachment(user, file);
+            comment.attachment = (await this.uploadAttachment(user, file));
         }
         else if (removeAttachment) {
             comment.set("attachment", undefined);
@@ -142,7 +149,8 @@ class CommentService {
     async deleteComment(user, postId, commentId) {
         const post = await post_services_1.postServices.findVisiblePost(user, postId);
         const comment = await this.findComment(post, commentId);
-        if (!comment.createdBy.equals(user._id) && !post.createdBy.equals(user._id)) {
+        if (!comment.createdBy.equals(user._id) &&
+            !post.createdBy.equals(user._id)) {
             throw new error_handle_1.ForbiddenException("you can not delete this comment");
         }
         const deletedAt = new Date();
@@ -164,8 +172,8 @@ class CommentService {
             data: {
                 reaction: mine?.type ?? null,
                 reactionsCount: comment.reactions.length,
-                summary: (0, reactions_utils_1.reactionsSummary)(comment.reactions)
-            }
+                summary: (0, reactions_utils_1.reactionsSummary)(comment.reactions),
+            },
         };
     }
 }

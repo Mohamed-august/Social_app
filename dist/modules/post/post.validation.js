@@ -18,46 +18,46 @@ exports.postFields = {
     tags: zod_1.default.preprocess(toArray, zod_1.default.array((0, validation_utils_1.isObjectId)()).max(20)),
     removeAttachments: zod_1.default.preprocess(toArray, zod_1.default.array(zod_1.default.string().min(1)).max(exports.MAX_POST_ATTACHMENTS)),
     reaction: zod_1.default.enum(post_types_1.ReactionEnum),
-    id: (0, validation_utils_1.isObjectId)()
+    id: (0, validation_utils_1.isObjectId)(),
 };
 exports.createPostSchema = {
     body: zod_1.default.strictObject({
         content: exports.postFields.content.optional(),
         availability: exports.postFields.availability.optional(),
         allowComments: exports.postFields.allowComments.optional(),
-        tags: exports.postFields.tags.optional()
-    })
+        tags: exports.postFields.tags.optional(),
+    }),
 };
 exports.updatePostSchema = {
     params: zod_1.default.strictObject({
-        postId: exports.postFields.id
+        postId: exports.postFields.id,
     }),
     body: zod_1.default.strictObject({
         content: exports.postFields.content.optional(),
         availability: exports.postFields.availability.optional(),
         allowComments: exports.postFields.allowComments.optional(),
         tags: exports.postFields.tags.optional(),
-        removeAttachments: exports.postFields.removeAttachments.optional()
-    })
+        removeAttachments: exports.postFields.removeAttachments.optional(),
+    }),
 };
 exports.postIdSchema = {
     params: zod_1.default.strictObject({
-        postId: exports.postFields.id
-    })
+        postId: exports.postFields.id,
+    }),
 };
 exports.listPostsSchema = {
     query: zod_1.default.strictObject({
         page: zod_1.default.coerce.number().int().min(1).default(1),
         limit: zod_1.default.coerce.number().int().min(1).max(50).default(10),
-        userId: exports.postFields.id.optional()
-    })
+        userId: exports.postFields.id.optional(),
+    }),
 };
 exports.reactPostSchema = {
     params: zod_1.default.strictObject({
-        postId: exports.postFields.id
+        postId: exports.postFields.id,
     }),
     body: zod_1.default.strictObject({
-        reaction: exports.postFields.reaction
-    })
+        reaction: exports.postFields.reaction,
+    }),
 };
 //# sourceMappingURL=post.validation.js.map

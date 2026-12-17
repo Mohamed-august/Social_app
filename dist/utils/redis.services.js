@@ -13,8 +13,12 @@ const attemptsBlockKey = (userId) => `${(0, exports.userPrefixKey)(userId)}:bloc
 exports.attemptsBlockKey = attemptsBlockKey;
 const attemptsBlockCountKey = (userId) => `${(0, exports.userPrefixKey)(userId)}:blockCount`;
 exports.attemptsBlockCountKey = attemptsBlockCountKey;
-const userSessionJwtIdPrefixKey = (userId) => { return `users:${userId}:session`; };
+const userSessionJwtIdPrefixKey = (userId) => {
+    return `users:${userId}:session`;
+};
 exports.userSessionJwtIdPrefixKey = userSessionJwtIdPrefixKey;
-const userSessionJwtIdKey = (userId, jwtId) => { return `${(0, exports.userSessionJwtIdPrefixKey)(userId)}:${jwtId}`; };
+const userSessionJwtIdKey = (userId, jwtId) => {
+    return `${(0, exports.userSessionJwtIdPrefixKey)(userId)}:${jwtId}`;
+};
 exports.userSessionJwtIdKey = userSessionJwtIdKey;
 //# sourceMappingURL=redis.services.js.map

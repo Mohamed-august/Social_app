@@ -23,18 +23,15 @@ class PostService {
     friendRequestRepo = new friendRequest_repo_1.FriendRequestRepo();
     populate = [
         { path: "createdBy", select: AUTHOR_FIELDS },
-        { path: "tags", select: AUTHOR_FIELDS }
+        { path: "tags", select: AUTHOR_FIELDS },
     ];
     // ---------------------------------- helpers ----------------------------------
     async getFriendIds(userId) {
         const requests = await this.friendRequestRepo.find({
-            $or: [
-                { from: userId },
-                { to: userId }
-            ],
-            status: user_types_1.FriendRequestEnum.accepted
+            $or: [{ from: userId }, { to: userId }],
+            status: user_types_1.FriendRequestEnum.accepted,
         });
-        return requests.map((req) => req.from.equals(userId) ? req.to : req.from);
+        return requests.map((req) => (req.from.equals(userId) ? req.to : req.from));
     }
     // posts the user is allowed to see
     async visibilityFilter(user) {
@@ -43,9 +40,12 @@ class PostService {
             $or: [
                 { availability: post_types_1.PostAvailabilityEnum.public },
                 { createdBy: user._id },
-                { availability: post_types_1.PostAvailabilityEnum.friends, createdBy: { $in: friendIds } },
-                { availability: { $ne: post_types_1.PostAvailabilityEnum.onlyMe }, tags: user._id }
-            ]
+                {
+                    availability: post_types_1.PostAvailabilityEnum.friends,
+                    createdBy: { $in: friendIds },
+                },
+                { availability: { $ne: post_types_1.PostAvailabilityEnum.onlyMe }, tags: user._id },
+            ],
         };
     }
     async validateTags(user, tags) {
@@ -64,19 +64,25 @@ class PostService {
         }
         return await s3_services_1.default.UploadFiles({
             path: `${user._id}/posts`,
-            files
+            files,
         });
     }
     // post must exist, not be deleted and be visible to this user
     async findVisiblePost(user, postId) {
-        const post = await this.postRepo.findOne({ _id: postId, ...await this.visibilityFilter(user) });
+        const post = await this.postRepo.findOne({
+            _id: postId,
+            ...(await this.visibilityFilter(user)),
+        });
         if (!post) {
             throw new error_handle_1.NotFoundException("post not found");
         }
         return post;
     }
     async findOwnPost(user, postId) {
-        const post = await this.postRepo.findOne({ _id: postId, createdBy: user._id });
+        const post = await this.postRepo.findOne({
+            _id: postId,
+            createdBy: user._id,
+        });
         if (!post) {
             throw new error_handle_1.NotFoundException("post not found");
         }
@@ -92,7 +98,7 @@ class PostService {
         const postData = {
             createdBy: user._id,
             attachments,
-            tags
+            tags,
         };
         if (data.content !== undefined)
             postData.content = data.content;
@@ -113,9 +119,9 @@ class PostService {
                 skip: (page - 1) * limit,
                 limit,
                 sort: { createdAt: -1 },
-                populate: this.populate
+                populate: this.populate,
             }),
-            this.postRepo.countDocuments(filter)
+            this.postRepo.countDocuments(filter),
         ]);
         return {
             data: {
@@ -124,13 +130,13 @@ class PostService {
                     page,
                     limit,
                     total,
-                    pages: Math.ceil(total / limit)
-                }
-            }
+                    pages: Math.ceil(total / limit),
+                },
+            },
         };
     }
     async getPost(user, postId) {
-        const post = await this.postRepo.findOne({ _id: postId, ...await this.visibilityFilter(user) }, { populate: this.populate });
+        const post = await this.postRepo.findOne({ _id: postId, ...(await this.visibilityFilter(user)) }, { populate: this.populate });
         if (!post) {
             throw new error_handle_1.NotFoundException("post not found");
         }
@@ -152,7 +158,10 @@ class PostService {
         if (post.attachments.length + files.length > post_validation_1.MAX_POST_ATTACHMENTS) {
             throw new error_handle_1.BadRequestException(`a post can have at most ${post_validation_1.MAX_POST_ATTACHMENTS} attachments`);
         }
-        if (!data.content && !post.content && !post.attachments.length && !files.length) {
+        if (!data.content &&
+            !post.content &&
+            !post.attachments.length &&
+            !files.length) {
             throw new error_handle_1.BadRequestException("post must have content or attachments");
         }
         if (data.content !== undefined)
@@ -163,7 +172,7 @@ class PostService {
             post.allowComments = data.allowComments;
         if (data.tags)
             post.tags = await this.validateTags(user, data.tags);
-        post.attachments.push(...await this.uploadAttachments(user, files));
+        post.attachments.push(...(await this.uploadAttachments(user, files)));
         post.updatedBy = user._id;
         await post.save();
         return { data: { post } };
@@ -179,7 +188,10 @@ class PostService {
     }
     // same reaction again removes it, a different one replaces it
     async react(user, postId, { reaction }) {
-        const post = await this.postRepo.findOne({ _id: postId, ...await this.visibilityFilter(user) });
+        const post = await this.postRepo.findOne({
+            _id: postId,
+            ...(await this.visibilityFilter(user)),
+        });
         if (!post) {
             throw new error_handle_1.NotFoundException("post not found");
         }
@@ -199,14 +211,14 @@ class PostService {
             data: {
                 reaction: current?.type === reaction ? null : reaction,
                 reactionsCount: reactions.length,
-                summary: this.reactionsSummary(reactions)
-            }
+                summary: this.reactionsSummary(reactions),
+            },
         };
     }
     async reactWithPipeline(user, postId, { reaction }) {
         const post = await this.postRepo.findOneAndUpdate(
         // the post must exist, not be deleted (model hook) and be visible to this user
-        { _id: postId, ...await this.visibilityFilter(user) }, 
+        { _id: postId, ...(await this.visibilityFilter(user)) }, 
         // add / remove / replace the reaction, see utils/reactions
         (0, reactions_utils_1.toggleReactionPipeline)(user._id, reaction), { returnDocument: "after", updatePipeline: true });
         if (!post) {
@@ -218,8 +230,8 @@ class PostService {
             data: {
                 reaction: mine?.type ?? null,
                 reactionsCount: post.reactions.length,
-                summary: this.reactionsSummary(post.reactions)
-            }
+                summary: this.reactionsSummary(post.reactions),
+            },
         };
     }
     // count per reaction name, e.g. { like: 3, love: 1 }

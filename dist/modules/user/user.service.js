@@ -32,37 +32,34 @@ class UserService {
         const jwtid = (0, createOtp_1.random)();
         const accessToken = jsonwebtoken_1.default.sign({
             _id: user._id,
-            email: user.email
+            email: user.email,
         }, config_1.ACCESS_TOKEN_SECRET, {
             expiresIn: "30M",
-            jwtid
+            jwtid,
         });
         const refreshToken = jsonwebtoken_1.default.sign({
             _id: user._id,
-            email: user.email
+            email: user.email,
         }, config_1.REFRESH_TOKEN_SECRET, {
             expiresIn: "7d",
-            jwtid
+            jwtid,
         });
         await redis_connection_1.redisClient.set((0, redis_services_1.userSessionJwtIdKey)(user._id, jwtid), jwtid, {
             expiration: {
                 type: "EX",
-                value: 7 * 24 * 60 * 60
-            }
+                value: 7 * 24 * 60 * 60,
+            },
         });
         return {
             data: {
                 accessToken,
-                refreshToken
-            }
+                refreshToken,
+            },
         };
     }
     async signupService(data) {
         const isExist = await this.userRepo.findOne({
-            $or: [
-                { email: data.email },
-                { userName: data.userName }
-            ]
+            $or: [{ email: data.email }, { userName: data.userName }],
         });
         if (isExist) {
             throw new error_handle_1.BadRequestException("email or username already exists");
@@ -71,7 +68,7 @@ class UserService {
         await (0, sendEmail_1.sendEmail)({
             to: data.email,
             subject: "confirm email",
-            html: (0, emailTemplate_1.emailTemplate)({ otp, subject: "confirm email" })
+            html: (0, emailTemplate_1.emailTemplate)({ otp, subject: "confirm email" }),
         });
         const user = await user_model_1.userModel.create({
             fullname: data.fullname,
@@ -87,31 +84,29 @@ class UserService {
         await redis_connection_1.redisClient.set(rediskey, await (0, hash_1.createHash)(otp), {
             expiration: {
                 type: "EX",
-                value: 5 * 60
-            }
+                value: 5 * 60,
+            },
         });
         await redis_connection_1.redisClient.set((0, redis_services_1.resendOtpKey)(user._id), 0, {
             expiration: {
                 type: "EX",
-                value: 60
-            }
+                value: 60,
+            },
         });
         await redis_connection_1.redisClient.incr((0, redis_services_1.attemptsKey)(user._id));
         return {
-            data: user
+            data: user,
         };
     }
     async loginService({ identifier, password }) {
         const user = await this.userRepo.findOne({
-            $or: [
-                { email: identifier },
-                { userName: identifier }
-            ]
+            $or: [{ email: identifier }, { userName: identifier }],
         });
         if (!user) {
             throw new error_handle_1.BadRequestException("invalid credentials");
         }
-        if ((user.provider !== undefined && user.provider > user_types_1.ProviderEnum.system) || !user.password) {
+        if ((user.provider !== undefined && user.provider > user_types_1.ProviderEnum.system) ||
+            !user.password) {
             throw new error_handle_1.BadRequestException("use your provider");
         }
         const isMatch = await (0, hash_1.compareHash)(password, user.password);
@@ -120,8 +115,11 @@ class UserService {
         }
         return this.issueAuthTokens(user);
     }
-    async refreshToken({ authorization }) {
-        const { user, jti } = await (0, auth_middleware_1.decodeToken)({ authorization, tokenType: auth_middleware_1.TokenEnum.refresh });
+    async refreshToken({ authorization, }) {
+        const { user, jti } = await (0, auth_middleware_1.decodeToken)({
+            authorization,
+            tokenType: auth_middleware_1.TokenEnum.refresh,
+        });
         const accessToken = jsonwebtoken_1.default.sign({ _id: user._id, email: user.email }, config_1.ACCESS_TOKEN_SECRET, { expiresIn: "30M", jwtid: jti });
         return { data: { accessToken } };
     }
@@ -131,7 +129,7 @@ class UserService {
         }
         const ticket = await googleClient.verifyIdToken({
             idToken: token,
-            audience: config_1.CLIENT_ID
+            audience: config_1.CLIENT_ID,
         });
         const userData = ticket.getPayload();
         console.log({ userData });
@@ -157,7 +155,7 @@ class UserService {
                 profileImage: picture || undefined,
                 provider: user_types_1.ProviderEnum.google,
                 confirmedAt: new Date(),
-                gender: user_types_1.GenderEnum.male
+                gender: user_types_1.GenderEnum.male,
             });
         }
         return this.issueAuthTokens(user);
@@ -170,7 +168,9 @@ class UserService {
             const appToken = `${config_1.FACEBOOK_APP_ID}|${config_1.FACEBOOK_APP_SECRET}`;
             const debugRes = await fetch(`https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(appToken)}`);
             const debugBody = (await debugRes.json().catch(() => null));
-            if (!debugRes.ok || !debugBody?.data?.is_valid || debugBody.data.app_id !== config_1.FACEBOOK_APP_ID) {
+            if (!debugRes.ok ||
+                !debugBody?.data?.is_valid ||
+                debugBody.data.app_id !== config_1.FACEBOOK_APP_ID) {
                 throw new error_handle_1.BadRequestException("Invalid Facebook token");
             }
         }
@@ -186,7 +186,9 @@ class UserService {
             }
         }
         else {
-            const nameParts = (profile.name || profile.email.split("@")[0] || "User").split(" ");
+            const nameParts = (profile.name ||
+                profile.email.split("@")[0] ||
+                "User").split(" ");
             const firstname = profile.first_name || nameParts[0] || "User";
             const lastname = profile.last_name || nameParts.slice(1).join(" ") || "User";
             user = await user_model_1.userModel.create({
@@ -207,8 +209,8 @@ class UserService {
         const user = await user_model_1.userModel.findOne({
             email,
             confirmedAt: {
-                $exists: false
-            }
+                $exists: false,
+            },
         });
         if (!user) {
             throw new error_handle_1.NotFoundException("user not found or already confirmed");
@@ -232,8 +234,8 @@ class UserService {
                 await redis_connection_1.redisClient.set((0, redis_services_1.attemptsBlockKey)(user._id), 0, {
                     expiration: {
                         type: "EX",
-                        value: blockSecs
-                    }
+                        value: blockSecs,
+                    },
                 });
                 await redis_connection_1.redisClient.del((0, redis_services_1.attemptsKey)(user._id));
                 throw new error_handle_1.BadRequestException(`try again after ${Math.ceil(blockSecs / 60)} M`);
@@ -247,7 +249,7 @@ class UserService {
             await redis_connection_1.redisClient.del(userkeys);
         }
         return {
-            data: {}
+            data: {},
         };
     }
     async resendConfirmEmailOtp(email) {
@@ -257,8 +259,8 @@ class UserService {
         const user = await user_model_1.userModel.findOne({
             email,
             confirmedAt: {
-                $exists: false
-            }
+                $exists: false,
+            },
         });
         if (!user) {
             throw new error_handle_1.NotFoundException("user not found or already confirmed");
@@ -281,8 +283,8 @@ class UserService {
             await redis_connection_1.redisClient.set((0, redis_services_1.attemptsBlockKey)(user._id), 0, {
                 expiration: {
                     type: "EX",
-                    value: blockSecs
-                }
+                    value: blockSecs,
+                },
             });
             await redis_connection_1.redisClient.del((0, redis_services_1.attemptsKey)(user._id));
             await redis_connection_1.redisClient.set((0, redis_services_1.attemptsKey)(user._id), 0);
@@ -292,25 +294,25 @@ class UserService {
             await redis_connection_1.redisClient.set((0, redis_services_1.resendOtpKey)(user._id), 0, {
                 expiration: {
                     type: "EX",
-                    value: 60
-                }
+                    value: 60,
+                },
             });
         }
         const otp = (0, createOtp_1.random)(6);
         await (0, sendEmail_1.sendEmail)({
             to: email,
             subject: "confirm email",
-            html: (0, emailTemplate_1.emailTemplate)({ otp, subject: "confirm email" })
+            html: (0, emailTemplate_1.emailTemplate)({ otp, subject: "confirm email" }),
         });
         const rediskey = (0, redis_services_1.confirmEmailKey)(user._id);
         await redis_connection_1.redisClient.set(rediskey, await (0, hash_1.createHash)(otp), {
             expiration: {
                 type: "EX",
-                value: 5 * 60
-            }
+                value: 5 * 60,
+            },
         });
         return {
-            data: {}
+            data: {},
         };
     }
     async forgetPassSendOtp(email) {
@@ -321,13 +323,14 @@ class UserService {
         if (!user) {
             return { data: {} };
         }
-        if (user.otp?.expireIn && new Date(user.otp.expireIn).getTime() > Date.now()) {
+        if (user.otp?.expireIn &&
+            new Date(user.otp.expireIn).getTime() > Date.now()) {
             return { data: {} };
         }
         const otp = (0, createOtp_1.random)(6);
         user.otp = {
             code: await (0, hash_1.createHash)(otp),
-            expireIn: new Date(Date.now() + 5 * 60 * 1000)
+            expireIn: new Date(Date.now() + 5 * 60 * 1000),
         };
         await user.save();
         await (0, sendEmail_1.sendEmail)({
@@ -335,18 +338,19 @@ class UserService {
             subject: "forget password",
             html: (0, emailTemplate_1.emailTemplate)({
                 otp,
-                subject: "forget password"
-            })
+                subject: "forget password",
+            }),
         });
         return {
-            data: {}
+            data: {},
         };
     }
     async checkOtp(user, otp) {
         if (!user.otp || new Date(user.otp.expireIn).getTime() < Date.now()) {
             throw new error_handle_1.NotFoundException("otp expired");
         }
-        const isMatch = (user.otp.code === String(otp)) || (await (0, hash_1.compareHash)(String(otp), user.otp.code).catch(() => false));
+        const isMatch = user.otp.code === String(otp) ||
+            (await (0, hash_1.compareHash)(String(otp), user.otp.code).catch(() => false));
         if (!isMatch) {
             throw new error_handle_1.BadRequestException("invalid otp");
         }
@@ -361,7 +365,7 @@ class UserService {
         user.otp = undefined;
         await user.save();
         return {
-            data: {}
+            data: {},
         };
     }
     async logout(userId, jti) {
@@ -378,7 +382,7 @@ class UserService {
             throw new error_handle_1.BadRequestException("already logged out");
         }
         return {
-            data: {}
+            data: {},
         };
     }
     async logoutFromAllDevices(userId) {
@@ -395,7 +399,7 @@ class UserService {
             throw new error_handle_1.BadRequestException("already logged out");
         }
         return {
-            data: {}
+            data: {},
         };
     }
     async uploadProfileImage(user, file) {
@@ -409,7 +413,10 @@ class UserService {
         });
         user.profileImage = key;
         await user.save();
-        if (previousImage && !previousImage.startsWith("http") && !previousImage.startsWith("uploads") && !previousImage.startsWith("./")) {
+        if (previousImage &&
+            !previousImage.startsWith("http") &&
+            !previousImage.startsWith("uploads") &&
+            !previousImage.startsWith("./")) {
             await s3_services_1.default.DeleteFile({ Key: previousImage }).catch(() => { });
         }
         return {
@@ -457,53 +464,50 @@ class UserService {
         return {
             data: {
                 key,
-                url
-            }
+                url,
+            },
         };
     }
     async sendFriendReq(from, to) {
         const user = await this.userRepo.findOne({
-            _id: to
+            _id: to,
         });
         if (!user) {
             throw new error_handle_1.NotFoundException("user not found");
         }
         const friendRequest = await friendRequest_model_1.friendRequestModel.create({
             from,
-            to
+            to,
         });
         return {
             data: {
-                friendRequest
-            }
+                friendRequest,
+            },
         };
     }
     async listFriendRequests(userId) {
         const friendRequests = await friendRequest_model_1.friendRequestModel.find({
-            $or: [
-                { to: userId },
-                { from: userId }
-            ],
-            status: user_types_1.FriendRequestEnum.pending
+            $or: [{ to: userId }, { from: userId }],
+            status: user_types_1.FriendRequestEnum.pending,
         }, {
             populate: [
                 {
                     path: "from",
                     match: {
                         _id: {
-                            $ne: userId
-                        }
-                    }
+                            $ne: userId,
+                        },
+                    },
                 },
                 {
                     path: "to",
                     match: {
                         _id: {
-                            $ne: userId
-                        }
-                    }
-                }
-            ]
+                            $ne: userId,
+                        },
+                    },
+                },
+            ],
         });
         // const friends = friendRequests.map(req => {
         //     return req.to || req.from
@@ -512,17 +516,17 @@ class UserService {
             data: {
                 friendRequests,
                 // friends
-            }
+            },
         };
     }
     async friendRequestResponse(userId, friendReq, status) {
         console.log({
             _id: friendReq,
-            to: userId
+            to: userId,
         });
         const friendRequest = await friendRequest_model_1.friendRequestModel.findOne({
             _id: friendReq,
-            to: userId
+            to: userId,
         });
         console.log({ friendRequest });
         if (!friendRequest) {
@@ -535,8 +539,8 @@ class UserService {
         await friendRequest.save();
         return {
             data: {
-                friendRequest
-            }
+                friendRequest,
+            },
         };
     }
 }

@@ -54,7 +54,7 @@ app.use(express_1.default.json());
 (0, mongo_connection_1.DBConnection)();
 app.get("/", (req, res) => {
     res.status(200).json({
-        msg: "social media app"
+        msg: "social media app",
     });
 });
 app.get("/large", (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.HARD, dest: "xyz" }).single("large"), async (req, res, next) => {
@@ -78,7 +78,7 @@ app.use("/uploads", express_1.default.static("./uploads"));
 app.use((err, req, res, next) => {
     res.status(err.statusCode || 500).json({
         msg: err.message,
-        statusCode: err.statusCode
+        statusCode: err.statusCode,
     });
 });
 app.all("/test/*key", async (req, res) => {

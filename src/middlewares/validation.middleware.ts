@@ -5,21 +5,21 @@ import { BadRequestException } from "../utils/error.handle";
 type SchemaKeys = "body" | "params" | "query" | "headers";
 
 export const validation = (schema: Partial<Record<SchemaKeys, ZodType>>) => {
-    return (req: Request, res: Response, next: NextFunction) => {
-        const validationErrors: any[] = [];
-        for (const key of Object.keys(schema) as SchemaKeys[]) {
-            const validator = schema[key];
-            if (validator) {
-                const validationRes = validator.safeParse(req[key]);
-                if (!validationRes.success) {
-                    validationErrors.push({ [key]: validationRes.error.issues });
-                }
-            }
+  return (req: Request, res: Response, next: NextFunction) => {
+    const validationErrors: any[] = [];
+    for (const key of Object.keys(schema) as SchemaKeys[]) {
+      const validator = schema[key];
+      if (validator) {
+        const validationRes = validator.safeParse(req[key]);
+        if (!validationRes.success) {
+          validationErrors.push({ [key]: validationRes.error.issues });
         }
+      }
+    }
 
-        if (validationErrors.length) {
-            throw new BadRequestException(JSON.stringify(validationErrors));
-        }
-        next();
-    };
+    if (validationErrors.length) {
+      throw new BadRequestException(JSON.stringify(validationErrors));
+    }
+    next();
+  };
 };

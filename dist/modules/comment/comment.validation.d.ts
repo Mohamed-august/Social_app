@@ -1,5 +1,5 @@
-import z from 'zod';
-import { ReactionEnum } from '../post/post.types';
+import z from "zod";
+import { ReactionEnum } from "../post/post.types";
 export declare const commentFields: {
     content: z.ZodString;
     tags: z.ZodPreprocess<z.ZodArray<z.ZodString>, unknown>;

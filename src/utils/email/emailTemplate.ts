@@ -1,5 +1,11 @@
-export const emailTemplate = ({ otp, subject }:{otp:string|number,subject:string}) => {
-    return `<!DOCTYPE html>
+export const emailTemplate = ({
+  otp,
+  subject,
+}: {
+  otp: string | number;
+  subject: string;
+}) => {
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -57,5 +63,5 @@ export const emailTemplate = ({ otp, subject }:{otp:string|number,subject:string
         </tr>
     </table>
 </body>
-</html>`
-}
+</html>`;
+};

@@ -1,5 +1,5 @@
-import z from 'zod';
-import { PostAvailabilityEnum, ReactionEnum } from './post.types';
+import z from "zod";
+import { PostAvailabilityEnum, ReactionEnum } from "./post.types";
 export declare const MAX_POST_ATTACHMENTS = 5;
 export declare const postFields: {
     content: z.ZodString;

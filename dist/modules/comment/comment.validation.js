@@ -16,53 +16,53 @@ exports.commentFields = {
     reaction: zod_1.default.enum(post_types_1.ReactionEnum),
     page: zod_1.default.coerce.number().int().min(1).default(1),
     limit: zod_1.default.coerce.number().int().min(1).max(50).default(10),
-    id: (0, validation_utils_1.isObjectId)()
+    id: (0, validation_utils_1.isObjectId)(),
 };
 const postParams = zod_1.default.strictObject({
-    postId: exports.commentFields.id
+    postId: exports.commentFields.id,
 });
 const commentParams = zod_1.default.strictObject({
     postId: exports.commentFields.id,
-    commentId: exports.commentFields.id
+    commentId: exports.commentFields.id,
 });
 const paginationQuery = zod_1.default.strictObject({
     page: exports.commentFields.page,
-    limit: exports.commentFields.limit
+    limit: exports.commentFields.limit,
 });
 exports.createCommentSchema = {
     params: postParams,
     body: zod_1.default.strictObject({
         content: exports.commentFields.content.optional(),
-        tags: exports.commentFields.tags.optional()
-    })
+        tags: exports.commentFields.tags.optional(),
+    }),
 };
 exports.replyCommentSchema = {
     params: commentParams,
-    body: exports.createCommentSchema.body
+    body: exports.createCommentSchema.body,
 };
 exports.listCommentsSchema = {
     params: postParams,
-    query: paginationQuery
+    query: paginationQuery,
 };
 exports.listRepliesSchema = {
     params: commentParams,
-    query: paginationQuery
+    query: paginationQuery,
 };
 exports.commentIdSchema = {
-    params: commentParams
+    params: commentParams,
 };
 exports.updateCommentSchema = {
     params: commentParams,
     body: zod_1.default.strictObject({
         content: exports.commentFields.content.optional(),
         tags: exports.commentFields.tags.optional(),
-        removeAttachment: exports.commentFields.removeAttachment.optional()
-    })
+        removeAttachment: exports.commentFields.removeAttachment.optional(),
+    }),
 };
 exports.reactCommentSchema = {
     params: commentParams,
     body: zod_1.default.strictObject({
-        reaction: exports.commentFields.reaction
-    })
+        reaction: exports.commentFields.reaction,
+    }),
 };
 //# sourceMappingURL=comment.validation.js.map

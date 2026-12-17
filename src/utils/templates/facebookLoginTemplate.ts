@@ -1,36 +1,36 @@
 export interface FacebookLoginTemplateOptions {
-    appName?: string | undefined;
-    title?: string | undefined;
-    facebookAppId?: string | undefined;
-    redirectUri?: string | undefined;
-    apiEndpoint?: string | undefined;
-    loginEndpoint?: string | undefined;
+  appName?: string | undefined;
+  title?: string | undefined;
+  facebookAppId?: string | undefined;
+  redirectUri?: string | undefined;
+  apiEndpoint?: string | undefined;
+  loginEndpoint?: string | undefined;
 }
 
 const escapeHtml = (value: string): string =>
-    value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 const safeJson = (value: string): string =>
-    JSON.stringify(value).replace(/</g, "\\u003c");
+  JSON.stringify(value).replace(/</g, "\\u003c");
 
 export const facebookLoginTemplate = ({
-    appName = "Saraha App",
-    title = "Log in to your account",
-    facebookAppId = "",
-    redirectUri = "",
-    apiEndpoint = "/users/login/facebook",
-    loginEndpoint = "/users/login",
+  appName = "Saraha App",
+  title = "Log in to your account",
+  facebookAppId = "",
+  redirectUri = "",
+  apiEndpoint = "/users/login/facebook",
+  loginEndpoint = "/users/login",
 }: FacebookLoginTemplateOptions = {}): string => {
-    const safeAppName = escapeHtml(appName);
-    const safeTitle = escapeHtml(title);
-    const year = new Date().getFullYear();
+  const safeAppName = escapeHtml(appName);
+  const safeTitle = escapeHtml(title);
+  const year = new Date().getFullYear();
 
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">

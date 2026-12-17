@@ -11,7 +11,7 @@ declare module "express-serve-static-core" {
         jti?: string;
     }
 }
-export declare const decodeToken: ({ authorization, tokenType }: {
+export declare const decodeToken: ({ authorization, tokenType, }: {
     authorization?: string | undefined;
     tokenType?: TokenEnum;
 }) => Promise<{
