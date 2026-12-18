@@ -47,6 +47,8 @@ const s3_services_1 = __importDefault(require("./utils/aws/s3.services"));
 const node_util_1 = require("node:util");
 const node_stream_1 = require("node:stream");
 const uploadFile_1 = require("./utils/multer/uploadFile");
+const graphql_1 = require("graphql");
+const express_2 = require("graphql-http/lib/use/express");
 const createWritePipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)({ origin: "*" }));
@@ -73,6 +75,28 @@ app.get("/large", (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.Stora
 //     res.status(200).json({data})
 // })
 app.use(user_controller_1.routes.base, user_controller_1.default);
+const schema = new graphql_1.GraphQLSchema({
+    query: new graphql_1.GraphQLObjectType({
+        name: "query",
+        fields: {
+            hello: {
+                type: graphql_1.GraphQLString,
+                resolve: () => {
+                    return "hello";
+                },
+            },
+            name: {
+                type: graphql_1.GraphQLInt,
+                resolve: () => {
+                    return 10;
+                },
+            },
+        },
+    }),
+});
+app.all("graphql", (0, express_2.createHandler)({
+    schema,
+}));
 app.use("/uploads", express_1.default.static("./uploads"));
 // console.log(await userModel.find())
 app.use((err, req, res, next) => {

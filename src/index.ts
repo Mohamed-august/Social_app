@@ -16,6 +16,13 @@ import s3Services from "./utils/aws/s3.services";
 import { promisify } from "node:util";
 import { pipeline } from "node:stream";
 import { StorageTypeEnum, uploadFile } from "./utils/multer/uploadFile";
+import {
+  GraphQLInt,
+  GraphQLObjectType,
+  GraphQLSchema,
+  GraphQLString,
+} from "graphql";
+import { createHandler } from "graphql-http/lib/use/express";
 const createWritePipe = promisify(pipeline);
 const app = express();
 app.use(cors({ origin: "*" }));
@@ -53,6 +60,33 @@ app.get(
 // })
 
 app.use(userRoutes.base, userRouter);
+
+const schema = new GraphQLSchema({
+  query: new GraphQLObjectType({
+    name: "query",
+    fields: {
+      hello: {
+        type: GraphQLString,
+        resolve: () => {
+          return "hello";
+        },
+      },
+      name: {
+        type: GraphQLInt,
+        resolve: () => {
+          return 10;
+        },
+      },
+    },
+  }),
+});
+
+app.all(
+  "graphql",
+  createHandler({
+    schema,
+  }),
+);
 
 app.use("/uploads", express.static("./uploads"));
 
