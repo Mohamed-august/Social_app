@@ -49,6 +49,7 @@ const node_stream_1 = require("node:stream");
 const uploadFile_1 = require("./utils/multer/uploadFile");
 const graphql_1 = require("graphql");
 const express_2 = require("graphql-http/lib/use/express");
+const socket_io_1 = require("socket.io");
 const createWritePipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)({ origin: "*" }));
@@ -94,7 +95,7 @@ const schema = new graphql_1.GraphQLSchema({
         },
     }),
 });
-app.all("graphql", (0, express_2.createHandler)({
+app.all("/graphql", (0, express_2.createHandler)({
     schema,
 }));
 app.use("/uploads", express_1.default.static("./uploads"));
@@ -111,7 +112,16 @@ app.all("/test/*key", async (req, res) => {
     // res.status(200).json({ urls });
     return createWritePipe(body, res);
 });
-app.listen(config_1.PORT, () => {
+const httpServer = app.listen(config_1.PORT, () => {
     console.log(chalk_1.default.green("server is running on port", config_1.PORT));
+});
+const io = new socket_io_1.Server(httpServer, {
+    cors: {
+        origin: "*",
+    },
+});
+io.on("connection", (socket) => {
+    console.log({ id: socket.id });
+    console.log("new connection");
 });
 //# sourceMappingURL=index.js.map

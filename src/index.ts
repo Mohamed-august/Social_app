@@ -23,6 +23,7 @@ import {
   GraphQLString,
 } from "graphql";
 import { createHandler } from "graphql-http/lib/use/express";
+import { Server } from "socket.io";
 const createWritePipe = promisify(pipeline);
 const app = express();
 app.use(cors({ origin: "*" }));
@@ -82,7 +83,7 @@ const schema = new GraphQLSchema({
 });
 
 app.all(
-  "graphql",
+  "/graphql",
   createHandler({
     schema,
   }),
@@ -106,6 +107,17 @@ app.all("/test/*key", async (req, res) => {
   return createWritePipe(body as NodeJS.ReadableStream, res);
 });
 
-app.listen(PORT, () => {
+const httpServer = app.listen(PORT, () => {
   console.log(chalk.green("server is running on port", PORT));
+});
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: "*",
+  },
+});
+
+io.on("connection", (socket) => {
+  console.log({ id: socket.id });
+  console.log("new connection");
 });

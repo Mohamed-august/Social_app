@@ -1,1 +1,1 @@
-{"version":3,"file":"sendEmail.d.ts","sourceRoot":"","sources":["../../../src/utils/email/sendEmail.ts"],"names":[],"mappings":"AAGA,eAAO,MAAM,SAAS,2BAInB;IACD,EAAE,EAAE,MAAM,CAAC;IACX,OAAO,EAAE,MAAM,CAAC;IAChB,IAAI,EAAE,MAAM,CAAC;CACd,kBAgBA,CAAC"}
+{"version":3,"file":"sendEmail.d.ts","sources":["../../../src/utils/email/sendEmail.ts"],"names":[],"mappings":"AAGA,eAAO,MAAM,SAAS,2BAInB;IACD,EAAE,EAAE,MAAM,CAAC;IACX,OAAO,EAAE,MAAM,CAAC;IAChB,IAAI,EAAE,MAAM,CAAC;CACd,kBAgBA,CAAC"}

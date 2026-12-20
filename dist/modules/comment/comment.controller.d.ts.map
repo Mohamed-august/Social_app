@@ -1,1 +1,1 @@
-{"version":3,"file":"comment.controller.d.ts","sourceRoot":"","sources":["../../../src/modules/comment/comment.controller.ts"],"names":[],"mappings":"AAkBA,QAAA,MAAM,MAAM,4CAAgC,CAAC;AAE7C,eAAO,MAAM,MAAM;IACjB,IAAI;IACJ,QAAQ;IACR,OAAO;IACP,OAAO;IACP,KAAK;CACN,CAAC;eAuHa,MAAM"}
+{"version":3,"file":"comment.controller.d.ts","sources":["../../../src/modules/comment/comment.controller.ts"],"names":[],"mappings":"AAkBA,QAAA,MAAM,MAAM,4CAAgC,CAAC;AAE7C,eAAO,MAAM,MAAM;IACjB,IAAI;IACJ,QAAQ;IACR,OAAO;IACP,OAAO;IACP,KAAK;CACN,CAAC;AAuHF,eAAe,MAAM,CAAC"}
