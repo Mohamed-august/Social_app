@@ -91,7 +91,7 @@ router
     );
     return {
       data,
-      msg: "comment deleted",
+      message: "comment deleted",
     };
   });
 
@@ -112,7 +112,7 @@ router
       return {
         data,
         status: 201,
-        msg: "reply created",
+        message: "reply created",
       };
     },
   )

@@ -1,10 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.successRes = void 0;
-const successRes = ({ res, data = {}, msg = "Done", status = 200, }) => {
+const successRes = ({ res, data = {}, message = "Done", status = 200, }) => {
     return res.status(status).json({
         data,
-        msg,
+        message,
         status,
         timestamp: new Date(Date.now()),
     });

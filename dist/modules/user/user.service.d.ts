@@ -104,6 +104,17 @@ declare class UserService {
             })[];
         };
     }>;
+    listFriends(userId: Types.ObjectId): Promise<{
+        data: {
+            friendRequests: (import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {
+                _id: Types.ObjectId;
+            } & {
+                __v: number;
+            } & {
+                id: string;
+            })[];
+        };
+    }>;
     friendRequestResponse(userId: Types.ObjectId, friendReq: Types.ObjectId, status: FriendRequestEnum.accepted | FriendRequestEnum.rejected): Promise<{
         data: {
             friendRequest: import("mongoose").Document<unknown, {}, import("./user.types").IFriendRequest, {}, import("mongoose").DefaultSchemaOptions> & import("./user.types").IFriendRequest & {

@@ -47,7 +47,7 @@ router
     const { data } = await comment_services_1.commentServices.deleteComment(req.user, req.params.postId, req.params.commentId);
     return {
         data,
-        msg: "comment deleted",
+        message: "comment deleted",
     };
 });
 router
@@ -57,7 +57,7 @@ router
     return {
         data,
         status: 201,
-        msg: "reply created",
+        message: "reply created",
     };
 })
     .get(auth_middleware_1.auth, (0, validation_middleware_1.validation)(comment_validation_1.listRepliesSchema), async (req, res) => {

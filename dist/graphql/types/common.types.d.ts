@@ -3,7 +3,7 @@ export interface PaginationArgs {
     limit?: number | undefined;
 }
 export interface GraphQLResponse<T = unknown> {
-    msg: string;
+    message: string;
     statusCode: number;
     data?: T | undefined;
 }

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.userSessionJwtIdKey = exports.userSessionJwtIdPrefixKey = exports.attemptsBlockCountKey = exports.attemptsBlockKey = exports.attemptsKey = exports.resendOtpKey = exports.confirmEmailKey = exports.userPrefixKey = void 0;
+exports.userSocketsKey = exports.userSessionJwtIdKey = exports.userSessionJwtIdPrefixKey = exports.attemptsBlockCountKey = exports.attemptsBlockKey = exports.attemptsKey = exports.resendOtpKey = exports.confirmEmailKey = exports.userPrefixKey = void 0;
 const userPrefixKey = (userId) => `users:${userId}:otp`;
 exports.userPrefixKey = userPrefixKey;
 const confirmEmailKey = (userId) => `${(0, exports.userPrefixKey)(userId)}:confirmEmail`;
@@ -21,4 +21,8 @@ const userSessionJwtIdKey = (userId, jwtId) => {
     return `${(0, exports.userSessionJwtIdPrefixKey)(userId)}:${jwtId}`;
 };
 exports.userSessionJwtIdKey = userSessionJwtIdKey;
+const userSocketsKey = (userId) => {
+    return `users:${userId}:sockets`;
+};
+exports.userSocketsKey = userSocketsKey;
 //# sourceMappingURL=redis.services.js.map

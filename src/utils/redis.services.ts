@@ -28,3 +28,7 @@ export const userSessionJwtIdKey = (
 ) => {
   return `${userSessionJwtIdPrefixKey(userId)}:${jwtId}`;
 };
+
+export const userSocketsKey = (userId: string) => {
+  return `users:${userId}:sockets`;
+};

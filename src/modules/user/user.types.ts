@@ -40,6 +40,7 @@ export interface IUser {
   fullname: string;
   deletedAt?: Date | undefined;
   otp?: IOtp | undefined;
+  friends?: Types.ObjectId[];
 }
 
 export type HUser = HydratedDocument<IUser>;

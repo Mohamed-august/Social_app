@@ -3,17 +3,17 @@ import { Response } from "express";
 export const successRes = ({
   res,
   data = {},
-  msg = "Done",
+  message = "Done",
   status = 200,
 }: {
   res: Response;
   data?: Object;
-  msg?: string;
+  message?: string;
   status?: number;
 }) => {
   return res.status(status).json({
     data,
-    msg,
+    message,
     status,
     timestamp: new Date(Date.now()),
   });

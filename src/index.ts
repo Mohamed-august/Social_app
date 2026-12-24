@@ -24,6 +24,10 @@ import {
 } from "graphql";
 import { createHandler } from "graphql-http/lib/use/express";
 import { Server } from "socket.io";
+import { decodeToken } from "./middlewares/auth.middleware";
+import { redisClient } from "./db/redis.connection";
+import { userSocketsKey } from "./utils/redis.services";
+import { initIo } from "./socket/socket";
 const createWritePipe = promisify(pipeline);
 const app = express();
 app.use(cors({ origin: "*" }));
@@ -33,7 +37,7 @@ DBConnection();
 
 app.get("/", (req, res) => {
   res.status(200).json({
-    msg: "social media app",
+    message: "social media app",
   });
 });
 
@@ -95,7 +99,7 @@ app.use("/uploads", express.static("./uploads"));
 
 app.use((err: IError, req: Request, res: Response, next: NextFunction) => {
   res.status(err.statusCode || 500).json({
-    msg: err.message,
+    message: err.message,
     statusCode: err.statusCode,
   });
 });
@@ -111,13 +115,4 @@ const httpServer = app.listen(PORT, () => {
   console.log(chalk.green("server is running on port", PORT));
 });
 
-const io = new Server(httpServer, {
-  cors: {
-    origin: "*",
-  },
-});
-
-io.on("connection", (socket) => {
-  console.log({ id: socket.id });
-  console.log("new connection");
-});
+initIo(httpServer);

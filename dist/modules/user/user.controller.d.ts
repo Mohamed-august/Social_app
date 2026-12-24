@@ -20,6 +20,7 @@ export declare const routes: {
     sendFriendRequest: string;
     listFriendRequest: string;
     friendReqRes: string;
+    listFriends: string;
 };
 export default router;
 //# sourceMappingURL=user.controller.d.ts.map

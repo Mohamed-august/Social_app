@@ -13,6 +13,7 @@ const user_validation_1 = require("./user.validation");
 const facebookLoginTemplate_1 = require("../../utils/templates/facebookLoginTemplate");
 const config_1 = require("../../config/config");
 const fileCheck_1 = require("../../utils/multer/fileCheck");
+const friendRequest_model_1 = require("../../db/models/friendRequest.model");
 const router = (0, express_1.Router)();
 exports.routes = {
     base: "/users",
@@ -35,10 +36,11 @@ exports.routes = {
     sendFriendRequest: "/friend-request", // POST
     listFriendRequest: "/friend-request", // GET
     friendReqRes: "/friend-request", // PATCH
+    listFriends: "/list-friends",
 };
 router.get("/", (req, res) => {
     res.status(200).json({
-        msg: "user module",
+        message: "user module",
     });
 });
 router.post(exports.routes.signup, (0, validation_middleware_1.validation)(user_validation_1.signupSchema), async (req, res, next) => {
@@ -67,8 +69,9 @@ router.get(exports.routes.profile, auth_middleware_1.auth, (0, auth_middleware_1
         (0, success_res_1.successRes)({
             res,
             status: 200,
-            data: { data: user },
+            data: { user: user },
         });
+        return { data: { user } };
     }
     catch (err) {
         next(err);
@@ -134,7 +137,7 @@ router.patch(exports.routes.forgetPass, async (req, res, next) => {
         await user_service_1.userServices.forgetPassSendOtp(email);
         (0, success_res_1.successRes)({
             res,
-            msg: "otp send to email if exist",
+            message: "otp send to email if exist",
             status: 200,
         });
     }
@@ -250,6 +253,25 @@ router
     const { friendReq, status } = req.body;
     const { data } = await user_service_1.userServices.friendRequestResponse(userId, friendReq, status);
     (0, success_res_1.successRes)({ res, data, status: 200 });
+});
+router.get(exports.routes.listFriends, auth_middleware_1.auth, async (req, res, next) => {
+    try {
+        const userId = req.user._id;
+        const requests = await friendRequest_model_1.friendRequestModel
+            .find({
+            status: user_types_1.FriendRequestEnum.accepted,
+            $or: [{ from: userId }, { to: userId }],
+        })
+            .populate("from to", "firstname lastname fullname profileImage");
+        // return the other person in each request
+        const friends = requests.map((r) => r.from._id.toString() === userId.toString() ? r.to : r.from);
+        console.log({ friends });
+        (0, success_res_1.successRes)({ res, status: 200, data: { friends } });
+    }
+    catch (err) {
+        console.log("list-friends error:", err);
+        next(err);
+    }
 });
 exports.default = router;
 //# sourceMappingURL=user.controller.js.map

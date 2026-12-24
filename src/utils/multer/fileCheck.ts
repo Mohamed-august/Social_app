@@ -1,20 +1,35 @@
 import { NextFunction, Request, Response } from "express";
-import { imageMimeTypes, StorageTypeEnum } from "./uploadFile";
-import { fileTypeFromBuffer } from "file-type";
+import { imageMimeTypes } from "./uploadFile";
+import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
 import { BadRequestException } from "../error.handle";
 
-export const fileCheck = (storageType = StorageTypeEnum.HARD) => {
+export const fileCheck = () => {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const file = req.file as Express.Multer.File;
-    const { mimetype } = file;
-    const data = await fileTypeFromBuffer(file.buffer);
-    if (!data) {
-      throw new BadRequestException("file type not included");
+    // Support both upload.single() (req.file) and upload.fields()/array() (req.files)
+    const files: Express.Multer.File[] = [];
+    if (req.file) files.push(req.file);
+    if (Array.isArray(req.files)) {
+      files.push(...req.files);
+    } else if (req.files) {
+      for (const list of Object.values(req.files)) files.push(...list);
     }
-    const mimeType = data.mime;
-    if (!imageMimeTypes.includes(mimeType)) {
-      throw new BadRequestException("file type not included");
+
+    if (!files.length) {
+      throw new BadRequestException("file is required");
     }
+
+    for (const file of files) {
+      const data = file.buffer
+        ? await fileTypeFromBuffer(file.buffer)
+        : file.path
+          ? await fileTypeFromFile(file.path)
+          : undefined;
+
+      if (!data || !imageMimeTypes.includes(data.mime)) {
+        throw new BadRequestException("file type not included");
+      }
+    }
+
     next();
   };
 };

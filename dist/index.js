@@ -49,7 +49,7 @@ const node_stream_1 = require("node:stream");
 const uploadFile_1 = require("./utils/multer/uploadFile");
 const graphql_1 = require("graphql");
 const express_2 = require("graphql-http/lib/use/express");
-const socket_io_1 = require("socket.io");
+const socket_1 = require("./socket/socket");
 const createWritePipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)({ origin: "*" }));
@@ -57,7 +57,7 @@ app.use(express_1.default.json());
 (0, mongo_connection_1.DBConnection)();
 app.get("/", (req, res) => {
     res.status(200).json({
-        msg: "social media app",
+        message: "social media app",
     });
 });
 app.get("/large", (0, uploadFile_1.uploadFile)({ storageType: uploadFile_1.StorageTypeEnum.HARD, dest: "xyz" }).single("large"), async (req, res, next) => {
@@ -102,7 +102,7 @@ app.use("/uploads", express_1.default.static("./uploads"));
 // console.log(await userModel.find())
 app.use((err, req, res, next) => {
     res.status(err.statusCode || 500).json({
-        msg: err.message,
+        message: err.message,
         statusCode: err.statusCode,
     });
 });
@@ -115,13 +115,5 @@ app.all("/test/*key", async (req, res) => {
 const httpServer = app.listen(config_1.PORT, () => {
     console.log(chalk_1.default.green("server is running on port", config_1.PORT));
 });
-const io = new socket_io_1.Server(httpServer, {
-    cors: {
-        origin: "*",
-    },
-});
-io.on("connection", (socket) => {
-    console.log({ id: socket.id });
-    console.log("new connection");
-});
+(0, socket_1.initIo)(httpServer);
 //# sourceMappingURL=index.js.map

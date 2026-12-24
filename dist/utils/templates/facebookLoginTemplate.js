@@ -274,7 +274,7 @@ const facebookLoginTemplate = ({ appName = "Saraha App", title = "Log in to your
                 });
                 const data = await res.json().catch(function () { return {}; });
                 if (!res.ok) {
-                    throw new Error(data.msg || data.message || "Request failed");
+                    throw new Error(data.message || data.message || "Request failed");
                 }
                 return data;
             }

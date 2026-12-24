@@ -4,46 +4,46 @@ exports.UnAuthorizedException = exports.NotFoundException = exports.TooManyReque
 class AppError extends Error {
     statusCode = 500;
     details;
-    constructor(msg, statusCode, details) {
-        super(msg);
+    constructor(message, statusCode, details) {
+        super(message);
         this.statusCode = statusCode;
         this.details = details;
     }
 }
 exports.AppError = AppError;
 class BadRequestException extends AppError {
-    constructor(msg = "Bad request", details) {
-        super(msg, 400, details);
+    constructor(message = "Bad request", details) {
+        super(message, 400, details);
     }
 }
 exports.BadRequestException = BadRequestException;
 class ForbiddenException extends AppError {
-    constructor(msg = "Forbidden") {
-        super(msg, 403);
+    constructor(message = "Forbidden") {
+        super(message, 403);
     }
 }
 exports.ForbiddenException = ForbiddenException;
 class ConflictException extends AppError {
-    constructor(msg = "Conflict") {
-        super(msg, 409);
+    constructor(message = "Conflict") {
+        super(message, 409);
     }
 }
 exports.ConflictException = ConflictException;
 class TooManyRequestsException extends AppError {
-    constructor(msg = "Too many requests") {
-        super(msg, 429);
+    constructor(message = "Too many requests") {
+        super(message, 429);
     }
 }
 exports.TooManyRequestsException = TooManyRequestsException;
 class NotFoundException extends AppError {
-    constructor(msg = "not found") {
-        super(msg, 404);
+    constructor(message = "not found") {
+        super(message, 404);
     }
 }
 exports.NotFoundException = NotFoundException;
 class UnAuthorizedException extends AppError {
-    constructor(msg = "UnAuthorized") {
-        super(msg, 401);
+    constructor(message = "UnAuthorized") {
+        super(message, 401);
     }
 }
 exports.UnAuthorizedException = UnAuthorizedException;

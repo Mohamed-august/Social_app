@@ -19,7 +19,12 @@ declare module "express-serve-static-core" {
     jti?: string;
   }
 }
-
+declare module "socket.io" {
+  interface Socket {
+    user?: HUser;
+    jti?: string;
+  }
+}
 export const decodeToken = async ({
   authorization,
   tokenType = TokenEnum.access,

@@ -7,7 +7,7 @@ import {
   StorageTypeEnum,
   uploadFile,
 } from "../../utils/multer/uploadFile";
-import { HUser, RoleEnum } from "./user.types";
+import { FriendRequestEnum, HUser, RoleEnum } from "./user.types";
 import { BadRequestException } from "../../utils/error.handle";
 import { validation } from "../../middlewares/validation.middleware";
 import {
@@ -20,6 +20,8 @@ import { facebookLoginTemplate } from "../../utils/templates/facebookLoginTempla
 import { FACEBOOK_APP_ID } from "../../config/config";
 import { Types } from "mongoose";
 import { fileCheck } from "../../utils/multer/fileCheck";
+import { userModel } from "../../db/models/user.model";
+import { friendRequestModel } from "../../db/models/friendRequest.model";
 
 const router = Router();
 
@@ -44,11 +46,12 @@ export const routes = {
   sendFriendRequest: "/friend-request", // POST
   listFriendRequest: "/friend-request", // GET
   friendReqRes: "/friend-request", // PATCH
+  listFriends: "/list-friends",
 };
 
 router.get("/", (req, res) => {
   res.status(200).json({
-    msg: "user module",
+    message: "user module",
   });
 });
 
@@ -82,8 +85,9 @@ router.get(
       successRes({
         res,
         status: 200,
-        data: { data: user },
+        data: { user: user as Object },
       });
+      return { data: { user } };
     } catch (err) {
       next(err);
     }
@@ -157,7 +161,7 @@ router.patch(routes.forgetPass, async (req, res, next) => {
     await userServices.forgetPassSendOtp(email);
     successRes({
       res,
-      msg: "otp send to email if exist",
+      message: "otp send to email if exist",
       status: 200,
     });
   } catch (err) {
@@ -315,4 +319,28 @@ router
     successRes({ res, data, status: 200 });
   });
 
+router.get(routes.listFriends, auth, async (req, res, next) => {
+  try {
+    const userId = req.user!._id;
+
+    const requests = await friendRequestModel
+      .find({
+        status: FriendRequestEnum.accepted,
+        $or: [{ from: userId }, { to: userId }],
+      })
+      .populate("from to", "firstname lastname fullname profileImage");
+
+    // return the other person in each request
+    const friends = requests.map((r: any) =>
+      r.from._id.toString() === userId.toString() ? r.to : r.from,
+    );
+
+    console.log({ friends });
+
+    successRes({ res, status: 200, data: { friends } });
+  } catch (err) {
+    console.log("list-friends error:", err);
+    next(err);
+  }
+});
 export default router;

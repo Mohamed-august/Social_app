@@ -14,7 +14,7 @@ export const decryption = (encryptedValue: string) => {
   const [iv, cipherText] = encryptedValue.split(":");
   if (!iv || !cipherText) {
     // errorRes({
-    //     msg:"in-valid encrypted value"
+    //     message:"in-valid encrypted value"
     // })
   }
   const binaryIv = Buffer.from(iv as string, "hex");

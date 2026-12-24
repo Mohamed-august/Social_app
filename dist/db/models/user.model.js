@@ -8,34 +8,34 @@ const hash_1 = require("../../utils/security/hash");
 const otpSchema = new mongoose_1.Schema({
     code: {
         type: String,
-        required: true
+        required: true,
     },
     expireIn: {
         type: Date,
-        default: () => new Date(Date.now() + 15 * 60 * 1000)
-    }
+        default: () => new Date(Date.now() + 15 * 60 * 1000),
+    },
 }, {
-    _id: false
+    _id: false,
 });
 const userSchema = new mongoose_1.Schema({
     firstname: {
         type: String,
-        required: true
+        required: true,
     },
     lastname: {
         type: String,
-        required: true
+        required: true,
     },
     email: {
         type: String,
         unique: true,
-        required: true
+        required: true,
     },
     password: {
         type: String,
         required: function () {
-            this.provider == user_types_1.ProviderEnum.system ? true : false;
-        }
+            return this.provider == user_types_1.ProviderEnum.system ? true : false;
+        },
     },
     phone: {
         type: String,
@@ -46,7 +46,7 @@ const userSchema = new mongoose_1.Schema({
         get(value) {
             //return "0"
             return (0, encryption_1.decryption)(value);
-        }
+        },
     },
     age: Number,
     profileImage: {
@@ -55,7 +55,7 @@ const userSchema = new mongoose_1.Schema({
     },
     gender: {
         type: Number,
-        enum: user_types_1.GenderEnum
+        enum: user_types_1.GenderEnum,
     },
     provider: {
         type: Number,
@@ -65,13 +65,13 @@ const userSchema = new mongoose_1.Schema({
     role: {
         type: Number,
         enum: user_types_1.RoleEnum,
-        default: user_types_1.RoleEnum.user
+        default: user_types_1.RoleEnum.user,
     },
     bio: String,
     userName: {
         type: String,
         required: function () {
-            this.provider == user_types_1.ProviderEnum.system ? true : false;
+            return this.provider == user_types_1.ProviderEnum.system ? true : false;
         },
         //unique:true
     },
@@ -83,8 +83,9 @@ const userSchema = new mongoose_1.Schema({
     },
     otp: otpSchema,
     deletedAt: {
-        type: Date
-    }
+        type: Date,
+    },
+    friends: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "User" }],
 }, {
     timestamps: true,
     strict: true,
@@ -97,7 +98,7 @@ const userSchema = new mongoose_1.Schema({
             delete ret.id;
             delete ret.password;
             return ret;
-        }
+        },
     },
     toObject: {
         virtuals: true,
@@ -105,7 +106,7 @@ const userSchema = new mongoose_1.Schema({
         transform(doc, ret) {
             delete ret.id;
             return ret;
-        }
+        },
     },
     virtuals: {
         fullname: {
@@ -119,9 +120,9 @@ const userSchema = new mongoose_1.Schema({
                 }
                 this.set("firstname", firstname);
                 this.set("lastname", lastname);
-            }
-        }
-    }
+            },
+        },
+    },
 });
 //Very Important
 userSchema.pre(["save", "updateOne", "deleteOne"], { document: true, query: false }, async function () {
@@ -136,10 +137,12 @@ userSchema.pre(["save", "updateOne", "deleteOne"], { document: true, query: fals
 userSchema.pre(["findOne", "find", "findOneAndUpdate", "findOneAndDelete"], async function () {
     let query = this.getQuery();
     console.log(query);
-    query = { ...query,
+    query = {
+        ...query,
         deletedAt: {
-            $exists: false
-        } };
+            $exists: false,
+        },
+    };
     this.setQuery(query);
     console.log(this.getQuery());
 });

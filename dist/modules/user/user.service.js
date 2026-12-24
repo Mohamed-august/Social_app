@@ -509,13 +509,25 @@ class UserService {
                 },
             ],
         });
-        // const friends = friendRequests.map(req => {
-        //     return req.to || req.from
-        // })
         return {
             data: {
                 friendRequests,
-                // friends
+            },
+        };
+    }
+    async listFriends(userId) {
+        const friendRequests = await friendRequest_model_1.friendRequestModel
+            .find({
+            $or: [{ to: userId }, { from: userId }],
+            status: user_types_1.FriendRequestEnum.accepted,
+        })
+            .populate("from to", "firstname lastname profileImage");
+        const friends = friendRequests.map((ele) => {
+            return ele.to || ele.from;
+        });
+        return {
+            data: {
+                friendRequests,
             },
         };
     }

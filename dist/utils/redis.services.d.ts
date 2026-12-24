@@ -7,4 +7,5 @@ export declare const attemptsBlockKey: (userId: string | Types.ObjectId) => stri
 export declare const attemptsBlockCountKey: (userId: string | Types.ObjectId) => string;
 export declare const userSessionJwtIdPrefixKey: (userId: string | Types.ObjectId) => string;
 export declare const userSessionJwtIdKey: (userId: string | Types.ObjectId, jwtId: string | Types.ObjectId) => string;
+export declare const userSocketsKey: (userId: string) => string;
 //# sourceMappingURL=redis.services.d.ts.map
