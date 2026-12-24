@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/upload-file"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: name
+      value: mohamed
+    - type: file
+      key: image
+      src:
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2026-10-21 140924.png
+    - type: file
+      key: images
+      src:
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2026-10-21 140924.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2026-10-21 140931.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-01 160729.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-03 101053.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-03 125822.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-06 103230.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-07 090452.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-17 073112.png
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessToken}}"
+order: 10000

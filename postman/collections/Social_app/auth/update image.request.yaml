@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{Base_URL}}/users/update-image"
+method: PATCH
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: ""
+order: 10000

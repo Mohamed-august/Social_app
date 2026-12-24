@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{Base_URL}}/users/upload-image"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: /C:/Users/LOQ/Downloads/Profile_Image.jpeg
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessToken}}"
+order: 9000

@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/login"
+method: POST
+headers:
+  Authorization: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YWQ2MzkzYTU0NmJhMzVkZjVlNWQ3ZDYiLCJlbWFpbCI6Im1vaGFtZWRob3NzYW1hdWd1c3RAZ21haWwuY29tIiwiaWF0IjoxNzkyNzkzMDM4LCJleHAiOjE3OTI3OTQ4Mzh9.tWf01mnKzzHurED_vEP57wBQu4kqb9yugYsBXQ0p_AI"'
+  Resresh: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YWQ2MzkzYTU0NmJhMzVkZjVlNWQ3ZDYiLCJlbWFpbCI6Im1vaGFtZWRob3NzYW1hdWd1c3RAZ21haWwuY29tIiwiaWF0IjoxNzkyNzkzMDM4LCJleHAiOjE3OTMzOTc4Mzh9.Enl60pI_3OemJcvv55jAT30IndA4KeIOjrUqUUd_1K8"'
+body:
+  type: json
+  content: "{\r
+
+    \    \"identifier\":\"mohamedhoseldin@gmail.com\",\r
+
+    \    \"password\":\"Mohamed2000/\"\r
+
+    }\r\n"
+scripts:
+  - type: afterResponse
+    code: "const res = pm.response.json();\r
+
+      const accessToken=res.data.accessToken\r
+
+      const refreshToken=res.data.refreshToken\r
+
+      pm.environment.set(\"accessToken\",\r
+
+      accessToken);\r
+
+      pm.environment.set(\"refreshToken\",\r
+
+      refreshToken);"
+    language: text/javascript
+order: 3000

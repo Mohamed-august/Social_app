@@ -28,6 +28,9 @@ import { decodeToken } from "./middlewares/auth.middleware";
 import { redisClient } from "./db/redis.connection";
 import { userSocketsKey } from "./utils/redis.services";
 import { initIo } from "./socket/socket";
+import chatRouter, {
+  routes as chatRoutes,
+} from "./modules/chat/chat.controller";
 const createWritePipe = promisify(pipeline);
 const app = express();
 app.use(cors({ origin: "*" }));
@@ -63,7 +66,7 @@ app.get(
 //     const data = await user.save()
 //     res.status(200).json({data})
 // })
-
+app.use(chatRoutes.base, chatRouter);
 app.use(userRoutes.base, userRouter);
 
 const schema = new GraphQLSchema({

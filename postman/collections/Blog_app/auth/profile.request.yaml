@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{Base_URL}}/users/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessToken}}"
+order: 3000

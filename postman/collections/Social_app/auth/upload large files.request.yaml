@@ -1,0 +1,10 @@
+$kind: http-request
+url: b{{Base_URL}}/large
+method: GET
+body:
+  type: formdata
+  content:
+    - type: file
+      key: large
+      src: /C:/Users/LOQ/Videos/MPI_project.mp4
+order: 13000

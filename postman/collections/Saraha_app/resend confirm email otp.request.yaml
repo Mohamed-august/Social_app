@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/resend-confirm-email-otp"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"mohamedhoseldin@gmail.com\"\r
+
+    }\r\n"
+order: 9000

@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{Base_URL}}/users/login"
+method: POST
+headers:
+  accessToken: '"nidfhiefhehferfoerhfhferui"'
+  refreshToken: '"jjucuuwbwvdyyuddkdkdkd"'
+body:
+  type: json
+  content: "{\r
+
+    \    \"identifier\":\"mohamedhoseldin@gmail.com\",\r
+
+    \    \"password\":\"30August/\"\r
+
+    }\r\n"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      const accessToken=res.data.accessToken
+      const refreshToken=res.data.refreshToken
+      pm.environment.set("accessToken",
+      accessToken);
+      pm.environment.set("refreshToken",
+      refreshToken);
+    language: text/javascript
+order: 2000

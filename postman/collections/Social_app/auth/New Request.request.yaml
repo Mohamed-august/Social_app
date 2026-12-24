@@ -1,0 +1,19 @@
+$kind: http-request
+url: https://social-app-mohamed-hossam.s3.eu-north-1.amazonaws.com/socialApp/presigned/undefined/profileImage/01BM4z-3MA_one.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=AKIAREMJDWC5UMPRJGD3%2F20261212%2Feu-north-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T082353Z&X-Amz-Expires=30&X-Amz-Signature=6d98a9b2fe69f89a70204118cea8923435d0d8cd139da543e80f874b59ff7a66&X-Amz-SignedHeaders=host&x-amz-checksum-crc32=AAAAAA%3D%3D&x-amz-sdk-checksum-algorithm=CRC32&x-id=PutObject
+method: PUT
+queryParams:
+  X-Amz-Algorithm: AWS4-HMAC-SHA256
+  X-Amz-Content-Sha256: UNSIGNED-PAYLOAD
+  X-Amz-Credential: AKIAREMJDWC5UMPRJGD3%2F20261212%2Feu-north-1%2Fs3%2Faws4_request
+  X-Amz-Date: 20261212T082353Z
+  X-Amz-Expires: "30"
+  X-Amz-Signature: 6d98a9b2fe69f89a70204118cea8923435d0d8cd139da543e80f874b59ff7a66
+  X-Amz-SignedHeaders: host
+  x-amz-checksum-crc32: AAAAAA%3D%3D
+  x-amz-sdk-checksum-algorithm: CRC32
+  x-id: PutObject
+body:
+  type: file
+  content:
+    src: /C:/Users/LOQ/Downloads/one.jpg
+order: 15000

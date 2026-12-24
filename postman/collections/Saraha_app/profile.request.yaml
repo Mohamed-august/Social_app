@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/me"
+method: GET
+body:
+  type: json
+  content: "{           \"fullname\":\"Mohamed Hossam\",\r
+
+    \            \"email\":\"mohamedhoseldin@gmail.com\",\r
+
+    \            \"password\":\"Mohamed2000/\",\r
+
+    \            \"gender\":0,\r
+
+    \            \"phone\":\"01090074754\",\r
+
+    \            \"bio\":\"abc\",\r
+
+    \            \"age\":23,\r
+
+    \            \"userName\":\"mohamed_hossam_30\"\r
+
+    }\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessToken}}"
+order: 4000

@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{Base_URL}}/users/reset-confirm-email"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"mohamedhoseldin@gmail.com\"\r
+
+    }\r\n"
+order: 6000

@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{Base_URL}}/users/logout-from-all-devices"
+method: POST
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessToken}}"
+order: 10000

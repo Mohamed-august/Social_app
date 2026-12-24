@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/refresh-Token"
+method: POST
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{refreshToken}}"
+order: 5000

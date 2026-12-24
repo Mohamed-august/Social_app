@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{Base_URL_Saraha}}/users/confirm-email"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\":\"mohamedhoseldin@gmail.com\",\r
+
+    \  \"otp\":\"175695\"\r
+
+    }\r\n"
+order: 6000

@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{Base_URL}}/users/signup"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullname\": \"Mohamed Hossam\",\r
+
+    \    \"email\": \"mohamedhoseldin@gmail.com\",\r
+
+    \    \"password\": \"Mohamed3000/\",\r
+
+    \    \"confirmPassword\": \"Mohamed3000/\",\r
+
+    \    \"gender\": 0,\r
+
+    \    \"phone\": \"01098567886\",\r
+
+    \    \"bio\": \"Hello\",\r
+
+    \    \"age\": 23,\r
+
+    \    \"userName\": \"mohamed_3000\",\r
+
+    \    \"isBanned\":0,\r
+
+    \    \"avatar\":\"ninga\"\r
+
+    }"
+order: 1000

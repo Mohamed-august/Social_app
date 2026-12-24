@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{Base_URL}}/users/confirm-email"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"mohamedhoseldin@gmail.com\",\r
+
+    \    \"password\":\"Mohamed2000/\",\r
+
+    \    \"otp\":\"108237\"\r
+
+    }\r\n"
+order: 5000

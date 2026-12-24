@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{Base_URL}}a/users/presigned"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"filename\":\"one.jpg\",\r
+
+    \    \"contentType\":\"image/jpeg\"\r
+
+    }\r\n"
+auth:
+  type: noauth
+order: 14000

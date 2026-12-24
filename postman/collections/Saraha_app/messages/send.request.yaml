@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{Base_URL}}/messages/send"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: text
+      key: to
+      value: 6af95323886a795001b2699f
+    - type: text
+      key: content
+      value: hello
+    - type: file
+      key: images
+      src:
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-03 101053.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-03 125822.png
+        - /C:/Users/LOQ/Pictures/Screenshots/Screenshot 2025-11-06 103230.png
+order: 1000
